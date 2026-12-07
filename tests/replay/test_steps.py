@@ -19,6 +19,9 @@ if [[ -s cppcheck_err.txt ]]; then
 fi
 """
 
+# pre-commit lives in the `lint` environment from step 3.
+PRE_COMMIT = ["pixi", "run", "--locked", "-e", "lint", "pre-commit", "run", "--all-files"]
+
 # The commands of the `clang-tidy-check` job, as given in the long-work chapter.
 CLANG_TIDY = """
 cmake . -Bbuild -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_BUILD_TYPE=Debug -DBUILD_EXAMPLES=ON
@@ -35,10 +38,10 @@ def check_solution_ci(project: Path, branch: str = "replay") -> None:
     """
     if not (project / ".git").exists():
         git_init(project, branch)
-    run(["pixi", "install", "--locked"], project)
-    run(["pixi", "run", "--locked", "pre-commit", "run", "--all-files", "--show-diff-on-failure"], project)
+    run(["pixi", "install", "--locked", "-e", "default", "-e", "lint"], project)
+    run(PRE_COMMIT + ["--show-diff-on-failure"], project)
     run(["pixi", "run", "--locked", "test"], project)
-    bash(CPPCHECK, project)
+    bash(CPPCHECK, project, "lint")
 
 
 def test_step1_pixi(project: Path) -> None:
@@ -66,16 +69,15 @@ def test_step3_learner(project: Path) -> None:
         (project / name).write_bytes((solution / name).read_bytes())
     git_commit(project, "add pre-commit")
 
-    pre_commit = ["pixi", "run", "--locked", "pre-commit", "run", "--all-files"]
-    first = run(pre_commit, project, check=False)
+    first = run(PRE_COMMIT, project, check=False)
     assert first.returncode != 0, "pre-commit should reformat the messy code of step 0"
     git_commit(project, "format the code")
 
     # The chapter warns that cppcheck first finds an unused variable.
-    run(["pixi", "install", "--locked"], project)
-    run(pre_commit + ["--show-diff-on-failure"], project)
+    run(["pixi", "install", "--locked", "-e", "default", "-e", "lint"], project)
+    run(PRE_COMMIT + ["--show-diff-on-failure"], project)
     run(["pixi", "run", "--locked", "test"], project)
-    result = bash(CPPCHECK, project, check=False)
+    result = bash(CPPCHECK, project, "lint", check=False)
     assert result.returncode != 0, "cppcheck should find the unused variable of step 0"
     assert "Variable 'unused' is assigned a value that is never used" in result.stdout
 
@@ -85,7 +87,7 @@ def test_step3_learner(project: Path) -> None:
     assert len(kept) == len(lines) - 1, "spline.hpp should declare `unused` once"
     spline.write_text("".join(kept))
     # The pre-commit hook realigns the assignments around the removed line.
-    run(pre_commit, project, check=False)
+    run(PRE_COMMIT, project, check=False)
     git_commit(project, "remove the unused variable")
     check_solution_ci(project)
 
@@ -101,7 +103,7 @@ def test_step4_solution(project: Path) -> None:
     overlay(step_dir("4.documentation/solution"), project)
     check_solution_ci(project)
 
-    run(["pixi", "run", "--locked", "doc"], project)
+    run(["pixi", "run", "--locked", "-e", "doc", "doc"], project)
     html = project / "doc" / "build" / "html"
     for page in ("index.html", "api/index.html", "spline.html"):
         assert (html / page).is_file(), f"the documentation has no {page}"

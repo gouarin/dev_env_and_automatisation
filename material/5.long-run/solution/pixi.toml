@@ -15,7 +15,6 @@ build = { depends-on = ["configure", "build_ninja"] }
 build_test = { depends-on = ["configure_test", "build_ninja"] }
 start = { cmd = ".build/splinart-cpp", depends-on = ["build"] }
 test = { cmd = ".build/tests/test_splinart", depends-on = ["build_test"] }
-doc = { cmd = "cd doc; make html" }
 
 [dependencies]
 cxx-compiler = ">=2.0.0,<3"
@@ -24,23 +23,29 @@ opencv = ">=5.0.0,<6"
 cli11 = ">=2.7.2,<3"
 xtensor = ">=0.27.1,<0.28"
 ninja = ">=1.13.2,<2"
-clang-tools = ">=21.1,<22"
-clang-format = ">=21.1,<22"
-pre-commit = ">=4.7.0,<5"
 gtest = ">=1.18.0,<2"
-sphinx = ">=8.2,<9"
-pydata-sphinx-theme = ">=0.24.0,<0.25"
-doxygen = ">=1.18.0,<2"
-breathe = ">=5.1.0,<6"
-myst-parser = ">=5.1.0,<6"
-cppcheck = ">=2.22.0,<3"
 
 [feature.lint.dependencies]
+pre-commit = ">=4.7.0,<5"
+cppcheck = ">=2.22.0,<3"
+clang-tools = ">=21.1,<22"
 clang = ">=21.1,<22"
 
 [feature.lint.pypi-dependencies]
 compdb = ">=0.2.0, <0.3"
 
+[feature.doc.dependencies]
+sphinx = ">=8.2,<9"
+pydata-sphinx-theme = ">=0.24.0,<0.25"
+doxygen = ">=1.18.0,<2"
+breathe = ">=5.1.0,<6"
+myst-parser = ">=5.1.0,<6"
+make = ">=4.4.1,<5"
+
+[feature.doc.tasks]
+doc = { cmd = "make html", cwd = "doc" }
+
 [environments]
 default = { solve-group = "default" }
 lint = { features = ["lint"], solve-group = "default" }
+doc = { features = ["doc"], no-default-feature = true }

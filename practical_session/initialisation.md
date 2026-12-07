@@ -85,7 +85,7 @@ Ajoutez ensuite les dépendances avec `pixi add`
 - pour le code : `xtensor`, `opencv` et `cli11` ;
 - pour les tests : `gtest`.
 
-Les chapitres suivants utilisent aussi des outils de formatage, d'analyse statique et de documentation. Ajoutez-les maintenant pour ne plus avoir à y revenir : `clang-format`, `clang-tools`, `pre-commit`, `sphinx`, `pydata-sphinx-theme`, `doxygen`, `breathe` et `myst-parser`.
+N'ajoutez rien d'autre pour l'instant. Les outils de formatage, d'analyse statique et de documentation viendront dans les chapitres qui en ont besoin, et chacun dans son propre environnement : celui-ci reste limité à ce qu'il faut pour compiler et tester.
 
 Il reste à définir les tâches dans la section `[tasks]` de `pixi.toml`. Elles passent toutes par CMake avec le générateur Ninja et construisent dans le répertoire `.build`.
 

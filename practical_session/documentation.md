@@ -29,13 +29,34 @@ Créez une nouvelle branche.
 
 ## Test local
 
-Nous allons essayer de générer la documentation en local pour s'assurer que tout se passe correctement. Pour cela, nous avons ajouté une tâche dans le fichier `pixi.toml` qui fait la chose suivante
+Nous allons essayer de générer la documentation en local pour s'assurer que tout se passe correctement.
+
+Comme pour l'analyse du code, les outils de documentation n'ont rien à faire dans l'environnement du projet. Nous allons leur donner un environnement `doc`. Contrairement à `lint`, il n'a pas besoin du compilateur ni des bibliothèques du projet : doxygen lit directement les fichiers sources. L'option `no-default-feature` crée un environnement qui ne contient que la feature `doc`. Ajoutez à votre `pixi.toml`
 
 ```toml
-doc = { cmd = "cd doc; make html" }
+[feature.doc.dependencies]
+sphinx = ">=8.2,<9"
+pydata-sphinx-theme = ">=0.24.0,<0.25"
+doxygen = ">=1.18.0,<2"
+breathe = ">=5.1.0,<6"
+myst-parser = ">=5.1.0,<6"
+make = ">=4.4.1,<5"
+
+[feature.doc.tasks]
+doc = { cmd = "make html", cwd = "doc" }
 ```
 
-Exécutez cette tâche et vérifiez que tout se passe bien.
+et, dans la section `[environments]`, la ligne
+
+```toml
+doc = { features = ["doc"], no-default-feature = true }
+```
+
+La tâche `doc` appartient à la feature `doc` : elle n'existe que dans l'environnement `doc`. Lancez-la et vérifiez que tout se passe bien.
+
+```bash
+pixi run -e doc doc
+```
 
 :::{tip} html
 Vous devriez avoir un dossier `doc/build/html` qui s'est créé. Il vous suffit d'ouvrir dans votre navigateur le fichier `index.html`.
@@ -45,7 +66,7 @@ Vous devriez avoir un dossier `doc/build/html` qui s'est créé. Il vous suffit 
 
 Nous allons ajouter une action pour la documentation dans le dossier `.github/workflows` que nous appelons `doc.yml` qui se déclenchera au moment d'une pull request.
 
-Écrivez l'action en vous appuyant sur ce que vous avez fait précédemment. Pour le moment, nous souhaitons juste faire ce que nous avons fait en local et mettre le répertoire `doc/build/html` dans une archive : voir l'action [upload-pages-artifact](https://github.com/actions/upload-pages-artifact).
+Écrivez l'action en vous appuyant sur ce que vous avez fait précédemment : seul l'environnement `doc` est nécessaire. Pour le moment, nous souhaitons juste faire ce que nous avons fait en local et mettre le répertoire `doc/build/html` dans une archive : voir l'action [upload-pages-artifact](https://github.com/actions/upload-pages-artifact).
 
 :::{tip} Artifact
 A la fin de cette étape, vous devriez avoir accès à une archive en allant dans les actions de votre dépôt. Si vous téléchargez cette archive et que vous regardez ce qu'il y a dedans, vous devriez retrouver le contenu du répertoire `doc/build/html`.
