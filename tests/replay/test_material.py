@@ -7,7 +7,7 @@ from conftest import COURSE, MATERIAL, run, step_dir, tree_files
 WORKFLOWS = sorted(MATERIAL.glob("**/.github/**/*")) + sorted((COURSE / ".github").glob("**/*"))
 
 
-@pytest.mark.parametrize("step", ["3.pre-commit", "4.documentation", "5.long-run"])
+@pytest.mark.parametrize("step", ["3.pre-commit", "4.documentation", "5.long-run", "6.packaging"])
 def test_material_required_files_in_solution(step: str) -> None:
     """The files given to the learner are also in the solution of the step."""
     required = tree_files(step_dir(step) / "required_files")

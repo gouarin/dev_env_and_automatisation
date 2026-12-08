@@ -117,16 +117,16 @@ L'outil [pre-commit](https://pre-commit.com/) va nous permettre d'automatiser l'
 Nous nous intéressons ici à un projet écrit en C++ mais il vous est bien évidemment possible d'utiliser pre-commit pour d'autres langages
 :::
 
-Commençons par son installation. Nous allons rester dans l'univers de pixi et donc faire
+Commençons par son installation. Nous allons rester dans l'univers de pixi. pre-commit ne sert ni à compiler ni à lancer le projet : nous l'installons dans un environnement à part, `lint`, que nous mettrons en place dans la partie pratique. Une fois cet environnement créé, l'ajout se fait avec
 
 ```bash
-pixi add pre-commit
+pixi add --feature lint pre-commit
 ```
 
 Vous pouvez à présent initier pre-commit à l'aide de la ligne de commande suivante
 
 ```bash
-pre-commit install
+pixi run -e lint pre-commit install
 ```
 
 :::{attention}
@@ -159,7 +159,7 @@ Voici à quoi ressemble le fichier `.pre-commit-config.yaml`
 Par défaut, pre-commit ne s'exécute que sur les fichiers qui concernent le commit en cours. Si vous voulez exécuter la vérification sur l'ensemble des fichiers, vous pouvez le faire à l'aide de la commande
 
 ```bash
-pre-commit run --all-files
+pixi run -e lint pre-commit run --all-files
 ```
 :::
 
