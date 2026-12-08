@@ -1,6 +1,6 @@
 # Configurer son dépôt GitHub
 
-:::{hint}Objectifs de cette partie
+::: tip Objectifs de cette partie
 - Imposer des contraintes sur son dépôt GitHub pour le bien de tous
 - Donner envie d'essayer son application ou sa bibliothèque
 - Faciliter les échanges avec les utilisateurs
@@ -14,10 +14,7 @@ Le projet ne peut évoluer que si la qualité est préservée. En d'autres terme
 
 Pour ce faire, il suffit d'aller dans les `Settings` du dépôt puis dans `Branches` et enfin ajouter une règle. Il vous suffit ensuite de cocher la case `Require a pull request before merging` et de cliquer sur le bouton `Create`.
 
-```{image} figures/protect_main.png
-:width: 100%
-:align: center
-```
+![](figures/protect_main.png)
 
 ## Conserver un historique propre
 
@@ -38,27 +35,21 @@ Nous souhaitons pour la suite que les pull requests soient insérés dans la bra
 
 Pour modifier le comportement des pull requests, il suffit d'aller dans les `Settings` du dépôt puis dans `General`. Vous verrez une partie `Pull Requests` que vous pouvez modifier comme suit
 
-```{image} figures/pull_request.png
-:width: 100%
-:align: center
-```
+![](figures/pull_request.png)
 
 Nous en profiterons pour effacer automatiquement la branche qui a servi à la pull request une fois que celle-ci a été insérée à la branche principale en cochant la dernière case de la section `Pull Requests`.
 
-:::{tip}Choix du message
+::: tip Choix du message
 Vous pouvez choisir quel message vous souhaitez pour le commit du *squash*. Nous avons choisi ici de prendre le titre de la pull request ainsi que sa description. Nous utiliserons ce message pour construire le *changelog* avec [release-please](https://github.com/googleapis/release-please).
 :::
 
-(conventional-commits)=
-## Utilisation de commits conventionnels
+## Utilisation de commits conventionnels {#conventional-commits}
 
 Lorsque nous faisons une nouvelle version d'un projet, il est bien de l'accompagner d'un journal des modifications également appelé **changelog**. Celui-ci permet en un coup d'œil de voir ce qui a évolué depuis la dernière version et ce aussi bien pour les développeurs que pour les utilisateurs. Ce journal peut contenir les informations suivantes : la correction des bugs, l'ajout de nouvelles fonctionnalités, l'ajout de documentation, l'ajout de nouveaux tests, ...
 
 Voici un exemple de changelog pris sur le site de [pandas](https://pandas.pydata.org/docs/whatsnew/v2.1.3.html)
 
-```{image} figures/changelog_pandas.png
-:align: center
-```
+![](figures/changelog_pandas.png)
 
 Les commits sont rangés selon des catégories. Nous retrouvons le titre de la pull request associée ainsi qu'un lien vers celle-ci. Vous pourriez reprendre l'ensemble des commits faits depuis la dernière version et faire le changelog à la main, mais comment catégoriser chacun des commits ? Si vous avez une centaine de commits à mettre dans le changelog, il se peut que ce soit nerveusement difficile !
 
@@ -115,7 +106,7 @@ L'étendue qui est optionnelle permet de donner un peu plus de détail sur la pa
     ```
 Nous verrons lors de l'utilisation de GitHub Actions comment vérifier que le message de la pull request suit bien cette convention et comment générer automatiquement le changelog et le numéro de montée en version lors de la création d'une nouvelle version.
 
-:::{note} Remarque
+::: info Remarque
 L'utilisation des commits conventionnels permet d'une certaine manière de faciliter la communication entre les différents acteurs qui gravitent autour du développement open source de votre projet. Il en existe bien d'autres et c'est l'objet du chapitre [](communication).
 :::
 
@@ -127,8 +118,6 @@ Vous pouvez également avoir envie d'avoir un espace où les personnes peuvent �
 
 Dans tous les cas, vous pouvez retourner dans les `Settings` de votre dépôt dans la partie `General`, il y a une section `Features`. Nous allons ici retirer le `wiki` et activer les discussions.
 
-```{image} figures/discussions.png
-:align: center
-```
+![](figures/discussions.png)
 
 Dans la barre du haut, vous devriez voir disparaître l'onglet `Wiki` et apparaître l'onglet `Discussions`.

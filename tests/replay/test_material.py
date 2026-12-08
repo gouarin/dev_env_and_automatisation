@@ -35,8 +35,8 @@ def test_material_actionlint() -> None:
 
 
 def test_material_not_copied_in_chapters() -> None:
-    """The chapters show the files of `material/` with {literalinclude}, not with copies that drift."""
-    chapters = {path: path.read_text() for path in sorted(COURSE.glob("*/*.md"))}
+    """The pages and the slides show the files of `material/` with `<<< @/...`, not with copies that drift."""
+    chapters = {path: path.read_text() for root in ("docs", "slides") for path in sorted((COURSE / root).rglob("*.md"))}
     copies = []
     for path in sorted(MATERIAL.rglob("*")):
         if not path.is_file() or path.suffix not in {".yml", ".yaml", ".json", ".toml", ".py", ".sh", ".bat"}:
@@ -49,7 +49,7 @@ def test_material_not_copied_in_chapters() -> None:
             for chapter, text in chapters.items()
             if content in text
         ]
-    assert not copies, "use {literalinclude}: " + "; ".join(copies)
+    assert not copies, "include the file with <<< @/../material/...: " + "; ".join(copies)
 
 
 def test_material_step2_workflow_replayed() -> None:

@@ -1,6 +1,6 @@
 # Environnement de développement
 
-:::{hint}Objectifs de cette partie
+::: tip Objectifs de cette partie
 - Définir ce qu'est un environnement de développement
 - Présenter les différents modèles
 - Comprendre les enjeux associés
@@ -16,7 +16,7 @@ Nous retrouvons dans de nombreux langages des outils de gestion de paquets plus 
 Les systèmes de gestion de paquets [yarn](https://yarnpkg.com) pour les projets JavaScript, [cargo](https://doc.rust-lang.org/cargo/) pour les projets Rust ou [poetry](https://python-poetry.org/) pour le langage Python mettent à jour cette liste de paquets. Pour chacun d'entre eux, un fichier local au projet indique les paquets installés. Lorsqu'une nouvelle dépendance est installée, celle-ci est directement ajoutée à ce fichier en spécifiant une version. Il existe également un autre fichier (généralement avec l'extension `.lock`) permettant de réinstaller à l'identique pour l'OS et l'architecture concernés.
 
 
-:::{attention}
+::: warning
 Toutes les solutions décrites jusqu'ici s'appuient à un moment donné sur la pile logicielle du système d'exploitation, mais surtout reposent sur la disponibilité de binaires mis à disposition dont on ne connaît pas les recettes de compilation ni combien de temps ces binaires seront disponibles. Ces outils permettent donc de décrire la pile logicielle nécessaire la plus récente, mais sans être en capacité de la reproduire une fois que les binaires auront disparu.
 :::
 
@@ -24,8 +24,7 @@ Les outils [Nix](https://nixos.org/) et [Guix](https://guix.gnu.org/) vont un cr
 
 Dans le cadre de cet atelier, nous allons utiliser [pixi](https://pixi.sh/), apparu en 2023. Il s'appuie sur conda mais gère la liste des dépendances à la manière de yarn ou cargo.
 
-(pixi)=
-## pixi
+## pixi {#pixi}
 
 pixi va être utilisé dans la suite pour mettre en place l'environnement de développement qui va nous servir tout au long de cet atelier. C'est pourquoi, nous allons détailler ici son utilisation.
 
@@ -33,20 +32,16 @@ pixi va être utilisé dans la suite pour mettre en place l'environnement de dé
 
 Pour installer pixi, il suffit de taper cette ligne de commande dans un terminal
 
-::::{tab-set}
-:::{tab-item}Linux & macOS
-```bash
+::: code-group
+```bash [Linux & macOS]
 curl -fsSL https://pixi.sh/install.sh | bash
 ```
-:::
-:::{tab-item}Windows
-```powershell
+```powershell [Windows]
 powershell iwr -useb https://pixi.sh/install.ps1 | iex
 ```
 :::
-::::
 
-:::{note}
+::: info
 Pour vérifier que tout s'est bien passé, vous pouvez essayer d'afficher l'aide
 
 ```bash
@@ -89,7 +84,7 @@ cxx-compiler = ">=2.0.0,<3"
 cmake = ">=4.4.5,<5"
 ```
 
-:::{attention}
+::: warning
 Vous n'avez pas forcément la même plateforme. Les plateformes possibles sont : `win-64`, `linux-64`, `osx-64`, `osx-arm64`. Vous pouvez les ajouter au fur et à mesure. Il est également possible d'avoir un comportement différent en fonction de celle-ci ([Multi platform](https://pixi.sh/latest/workspace/multi_platform_configuration/)).
 :::
 
@@ -131,7 +126,7 @@ configure = { cmd = [
 ] }
 ```
 
-:::{attention}
+::: warning
 Il ne faut pas oublier d'installer `ninja` pour que cette tâche fonctionne.
 :::
 

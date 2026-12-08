@@ -1,0 +1,31 @@
+/* Same typography as hands-on-harness: a serif for long reading. */
+:root {
+  --vp-font-family-base: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, ui-serif,
+    serif;
+}
+
+.VPSidebarItem.level-0 > .item .text {
+  font-family: var(--vp-font-family-base);
+}
+
+.vp-doc figure {
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+.vp-doc figure img,
+.vp-doc figure video {
+  margin: 0 auto;
+  max-width: 100%;
+}
+
+.vp-doc figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9em;
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc p > img:only-child {
+  display: block;
+  margin: 0 auto;
+}

@@ -7,11 +7,14 @@ platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
 version = "0.1.0"
 
 [tasks]
-preview = "myst start"
-build = "myst build --html --strict"
+install = "npm ci"
+dev = { cmd = "npm run docs:dev", depends-on = ["install"] }
+slides = { cmd = "npm run slides:dev", depends-on = ["install"] }
+build = { cmd = "npm run build", depends-on = ["install"] }
+preview = { cmd = "npm run docs:preview", depends-on = ["build"] }
 
 [dependencies]
-mystmd = ">=1.12.0,<2"
+nodejs = ">=26,<27"
 
 # Replay of the practical session: see tests/replay
 [feature.replay.dependencies]

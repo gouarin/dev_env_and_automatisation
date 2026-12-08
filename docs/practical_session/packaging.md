@@ -1,12 +1,12 @@
 # Création de version et packaging
 
-:::{hint}Objectifs de cette partie
+::: tip Objectifs de cette partie
 - Utiliser les commits conventionnels
 - Comprendre les montées de version avec semver
 - Construire un paquet conda
 :::
 
-:::{note}Notions GitHub Actions abordées
+::: info Notions GitHub Actions abordées
 - Vérifier le titre d'une pull request
 - Construire automatiquement une nouvelle version
 - Jouer avec les variables d'environnement
@@ -20,7 +20,7 @@ Nous voici dans la dernière partie de cet atelier. Nous souhaitons à présent 
 - crée une archive de cette nouvelle version,
 - lance la construction d'un paquet `conda` et dépose celui-ci dans votre `channel`.
 
-:::{note}
+::: info
 N'oubliez pas de retourner dans la branche `main` et de faire
 
 ```bash
@@ -28,7 +28,7 @@ git pull
 ```
 :::
 
-Jusqu'à présent, nous n'avons pas fait attention si le nom de la pull request satisfaisait aux critères du [commit conventionnel](#conventional-commits). Hors, cela devient ici indispensable pour que le `CHANGELOG` soit généré correctement et automatiquement. Nous allons donc commencer par mettre une action en place qui vérifie que le titre de la pull request suit la nomenclature du commit conventionnel.
+Jusqu'à présent, nous n'avons pas fait attention si le nom de la pull request satisfaisait aux critères du [commit conventionnel](../overview/depot.md#conventional-commits). Hors, cela devient ici indispensable pour que le `CHANGELOG` soit généré correctement et automatiquement. Nous allons donc commencer par mettre une action en place qui vérifie que le titre de la pull request suit la nomenclature du commit conventionnel.
 
 ## Première version
 
@@ -78,8 +78,11 @@ Créez l'action associée dans un fichier `.github/workflows/check-pr-title.yml`
 
 À présent, à partir des titres de la pull request, nous allons pouvoir déterminer les versions successives en utilisant la gestion sémantique de version [semver](https://semver.org). Nous n'allons pas rentrer dans les détails, mais donner juste assez d'éléments pour la compréhension de la suite. Un numéro de version peut être décomposé comme suit
 
-:::{figure} ./figures/semver.png
-:::
+<figure>
+
+![](./figures/semver.png)
+
+</figure>
 
 La version corrective correspond à une correction qui corrige un comportement interne incorrect, mais qui ne casse pas l'API actuelle. La version mineure correspond à l'ajout de nouvelles fonctionnalités qui ne cassent pas l'API actuelle. Enfin, la version majeure correspond à des changements qui cassent l'API actuelle.
 
@@ -96,23 +99,19 @@ Nous allons utiliser cette action : [release-please-action](https://github.com/m
 
 `release-please` a besoin de fichiers de configuration pour contrôler son comportement. Voici les deux fichiers à ajouter à la racine du dépôt : vous les trouverez dans le répertoire `material/6.packaging/required_files`.
 
-```{literalinclude} ../material/6.packaging/required_files/release-please-config.json
-:language: json
-```
+<<< @/../material/6.packaging/required_files/release-please-config.json{json}
 
-```{literalinclude} ../material/6.packaging/required_files/.release-please-manifest.json
-:language: json
-```
+<<< @/../material/6.packaging/required_files/.release-please-manifest.json{json}
 
 La clé `packages` indique que le projet à publier se trouve à la racine du dépôt (`.`). Ne l'oubliez pas : sans elle, release-please ne trouve rien à publier et se termine sans afficher d'erreur.
 
-:::{tip} `release-please-config.json`
+::: tip `release-please-config.json`
 
 Si vous voulez comprendre ce que fait ce fichier de configuration, il vous suffit de vous rendre à [Manifest Driven release-please](https://github.com/googleapis/release-please/blob/main/docs/manifest-releaser.md).
 
 :::
 
-:::{tip} Type de déclenchement
+::: tip Type de déclenchement
 
 Nous déclencherons l'action à la main. Par conséquent
 
@@ -125,7 +124,7 @@ Cette action se joue en deux temps.
 - La première fois que vous la déclenchez, elle ouvre une pull request avec la version qui sera créée et le `CHANGELOG.md`.
 - La deuxième fois que vous la déclenchez, elle crée la nouvelle version dans les `Release` de votre dépôt GitHub.
 
-::::{important}Utilisation d'un token
+:::: warning Utilisation d'un token
 
 Il est nécessaire de mettre un `token` pour qu'à la fin de la deuxième étape, une action de type `release` soit déclenchée. Les événements créés avec le token fourni par défaut à GitHub Actions (`GITHUB_TOKEN`) ne déclenchent pas d'autres workflows : GitHub évite ainsi les déclenchements en cascade. Il vous faut donc un [personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) de type *fine-grained*, limité à votre dépôt.
 
@@ -139,12 +138,15 @@ Ajoutez ce token dans les `secrets` du dépôt en allant dans `Settings->Secrets
 
 ::::
 
-::::{important}Droits pour GitHub Actions
+:::: warning Droits pour GitHub Actions
 
 La création de la pull request nécessite que GitHub Actions ait des droits sur votre dépôt. Il faut aller dans `Settings->Actions->General` et cocher la case tout en bas
 
-:::{figure} ./figures/action-perm.png
-:::
+<figure>
+
+![](./figures/action-perm.png)
+
+</figure>
 ::::
 
 Créez l'action associée et ajoutez les fichiers de configuration à votre dépôt. Vous pouvez fusionner à la branche principale.
@@ -157,7 +159,7 @@ Vous pouvez également tester en faisant des pull request qui mixent des `fix` e
 
 Nous allons montrer dans cette section comment déclencher la construction d'un paquet conda lorsqu'une nouvelle version est disponible, et comment le rendre directement accessible sur votre `channel` conda.
 
-:::{attention}
+::: warning
 Nous faisons cela à titre d'exemple. Si vous voulez créer un paquet conda et le distribuer, il est préférable de le mettre sur [conda-forge](https://conda-forge.org/docs/maintainer/adding_pkgs.html) pour plus de visibilité.
 :::
 
@@ -169,9 +171,7 @@ La construction d'un paquet conda se fait à partir d'une recette. Copiez le ré
 - un fichier `build.sh` qui décrit comment construire le paquet sous Linux et macOS ;
 - un fichier `build.bat` qui décrit comment construire le paquet sous Windows.
 
-```{literalinclude} ../material/6.packaging/required_files/recipe/recipe.yaml
-:language: yaml
-```
+<<< @/../material/6.packaging/required_files/recipe/recipe.yaml{yaml}
 
 Quelques remarques sur cette recette
 
@@ -184,23 +184,19 @@ Nous construisons le paquet avec [rattler-build](https://rattler.build). Nous ne
 
 Lancez la construction
 
-::::{tab-set}
-:::{tab-item}Linux & macOS
-```bash
+::: code-group
+```bash [Linux & macOS]
 VERSION=$(cat version.txt) pixi exec rattler-build build --recipe recipe --output-dir output
 ```
-:::
-:::{tab-item}Windows
-```powershell
+```powershell [Windows]
 $env:VERSION = Get-Content version.txt
 pixi exec rattler-build build --recipe recipe --output-dir output
 ```
 :::
-::::
 
 Si tout s'est bien passé, le paquet se trouve dans le répertoire `output`, dans un sous-répertoire qui porte le nom de votre plateforme (par exemple `output/linux-64/splinart-cpp-0.0.1-h....conda`). Ajoutez `output` à votre fichier `.gitignore`.
 
-:::{note}
+::: info
 Si vous reconstruisez la même version après avoir modifié la recette, supprimez d'abord le répertoire `output`. Sinon, l'index du répertoire peut garder l'empreinte de l'ancien paquet et pixi refusera de l'installer.
 :::
 
@@ -222,30 +218,29 @@ Nous allons maintenant mettre le paquet construit localement sur [anaconda.org](
 
 Pour déposer un paquet, que ce soit depuis votre machine ou depuis une action, il faut s'authentifier avec un token. Une fois le compte créé, cliquez sur votre avatar et choisissez `Settings`. Allez ensuite dans `Access` et créez un token qui a les droits suivants
 
-:::{figure} ./figures/anaconda.png
-:::
+<figure>
 
-:::{note}
+![](./figures/anaconda.png)
+
+</figure>
+
+::: info
 Le nom que vous donnez au token n'a pas de réelle importance.
 :::
 
 Vous pouvez maintenant déposer le paquet sur votre compte
 
-::::{tab-set}
-:::{tab-item}Linux & macOS
-```bash
+::: code-group
+```bash [Linux & macOS]
 ANACONDA_API_KEY=votre_token pixi exec rattler-build upload anaconda --owner votre_compte output/*/splinart-cpp-*.conda
 ```
-:::
-:::{tab-item}Windows
-```powershell
+```powershell [Windows]
 $env:ANACONDA_API_KEY = "votre_token"
 pixi exec rattler-build upload anaconda --owner votre_compte output\win-64\splinart-cpp-0.0.1-xxx_0.conda
 ```
-
-Remplacez le nom du fichier par celui que rattler-build a produit.
 :::
-::::
+
+Sous Windows, remplacez le nom du fichier par celui que rattler-build a produit.
 
 Si tout s'est bien passé, vous devriez voir votre paquet sur votre compte anaconda. Pour tester l'installation, retournez dans le projet `test-splinart`, remplacez le `channel` local par le vôtre et réinstallez le paquet
 
@@ -272,22 +267,19 @@ Il y a ici deux ingrédients
 
 - Il nous faut également donner le token à l'action en ajoutant un `secret` dans le dépôt GitHub.
 
-  :::{attention}
+  ::: warning
   Il ne faut jamais mettre de mots de passe ou de tokens en clair dans vos fichiers !
   :::
 
   Pour ajouter le token dans les `secrets` de GitHub, allez dans les `Settings` de votre dépôt puis dans `Secrets and variables -> Actions`. Cliquez ensuite sur `New repository secret`. Donnez-lui un nom et copiez-collez le token créé sur votre compte anaconda.
 
-  :::{attention}
+  ::: warning
   Le nom du `secret` sera celui utilisé dans l'action.
   :::
 
 Voici à quoi ressemble l'action. Elle se trouve aussi dans le répertoire `material/6.packaging/required_files/.github/workflows`.
 
-```{literalinclude} ../material/6.packaging/required_files/.github/workflows/conda.yml
-:language: yaml
-:caption: .github/workflows/conda.yml
-```
+<<< @/../material/6.packaging/required_files/.github/workflows/conda.yml{yaml} [.github/workflows/conda.yml]
 
 Plusieurs remarques
 
@@ -304,7 +296,7 @@ Plusieurs remarques
   ```
 - Nous nous servons du `secret` ajouté précédemment, transmis à rattler-build par la variable d'environnement `ANACONDA_API_KEY`.
 
-  :::{note}
+  ::: info
   Nous avons choisi ici `ANACONDA_TOKEN` comme nom de `secret`. Pensez à le remplacer par le nom que vous aurez choisi, et `votre_compte` par le nom de votre compte anaconda.
   :::
 
@@ -312,6 +304,6 @@ Si la pull request arrive à construire le paquet conda, vous pouvez fusionner c
 
 Testez cette action en créant au préalable une nouvelle version : c'est-à-dire en exécutant deux fois l'action `release-please` (une fois pour créer une pull request avec le changelog et la montée de version et une deuxième fois pour créer le tag et l'archive).
 
-:::{important}
+::: warning Important
 La correction de cette partie se trouve dans le répertoire `material/6.packaging/solution`. Vous y trouverez notamment les workflows qui vérifient le titre des pull requests (`check-pr-title.yml`), créent les versions (`release-please.yml`) et publient le paquet conda (`conda.yml`).
 :::

@@ -1,11 +1,11 @@
 # pre-commit, formatage et linter
 
-:::{hint}Objectifs de cette partie
+::: tip Objectifs de cette partie
 - Utilisation de pre-commit
 - Mise en place d'analyse statique et formatage
 :::
 
-:::{note}Notions GitHub Actions abordées
+::: info Notions GitHub Actions abordées
 - Définir plusieurs travaux
 - Mettre des dépendances entre ces travaux
 :::
@@ -20,7 +20,7 @@ Voyons voir si pre-commit peut nous aider.
 
 Nous décidons donc de mettre en place pre-commit pour que le code soit formaté toujours de la même manière.
 
-:::{note}
+::: info
 N'oubliez pas de retourner dans la branche `main` et de faire
 
 ```bash
@@ -52,7 +52,7 @@ puis lancez `pixi lock` pour mettre à jour `pixi.lock`.
 - L'environnement `lint` contient les dépendances du projet et celles de la feature `lint`. L'environnement `default` reste inchangé : c'est lui que `pixi run test` utilise.
 - Le `solve-group` commun impose les mêmes versions dans les deux environnements : les outils d'analyse voient exactement les bibliothèques utilisées pour compiler.
 
-:::{tip}
+::: tip
 Vous pouvez obtenir le même résultat en ligne de commande
 
 ```bash
@@ -72,7 +72,7 @@ N'oubliez pas de commiter les fichiers `pixi.toml` et `pixi.lock` : c'est cet en
 
 ### Configuration de pre-commit
 
-Ajoutez le fichier `.pre-commit-config.yaml` comme indiqué [ici](#pre_commit_target).
+Ajoutez le fichier `.pre-commit-config.yaml` comme indiqué [ici](../overview/pre-commit.md#pre_commit_target).
 
 Il vous faut également ajouter le fichier `.clang-format` qui définit les règles de formatage qui se trouve dans le répertoire `material/3.pre-commit/required_files`.
 
@@ -90,7 +90,7 @@ pixi run -e lint pre-commit run --all-files
 
 Vous pouvez pousser les changements. Nous souhaitons à présent que cette erreur ne se reproduise pas. Pour cela, ajoutez un travail dans le fichier `ci.yml` qui met en place le pre-commit et qui vérifie que ce qui est modifié vérifie bien les règles établies.
 
-:::{tip} Conseil
+::: tip Conseil
 Regardez dans le MarketPlace et il ne sera pas nécessaire pour ce travail de l'exécuter sur plein d'OS : un seul suffit.
 :::
 
@@ -100,9 +100,11 @@ Vous devriez avoir maintenant au niveau de GitHub Actions, le processus suivant
 
 Mais est-ce vraiment ça que nous souhaitons ? Est-ce que nous ne préférerions pas que les tests ne soient exécutés que si le code est bien formaté ? Si oui, alors nous aimerions plutôt le processus suivant
 
-:::{figure} ./figures/ci-yml-2.png
-:name: needs-fig
-:::
+<figure id="needs-fig">
+
+![](./figures/ci-yml-2.png)
+
+</figure>
 
 Heureusement, GitHub Actions  permet de dire qu'un travail a besoin que d'autres soient terminés correctement pour être enclenché. En voici la syntaxe
 
@@ -116,11 +118,11 @@ jobs:
     ...
 ```
 
-:::{note}
+::: info
 Vous pouvez demander que le travail soit effectué même en cas d'échec en [ajoutant une condition](https://docs.github.com/actions/reference/workflows-and-actions/workflow-syntax#example-not-requiring-successful-dependent-jobs). Mais nous ne le ferons pas ici.
 :::
 
-Modifiez votre processus pour qu'il ressemble à celui de la [](#needs-fig).
+Modifiez votre processus pour qu'il ressemble à celui de la [figure ci-dessous](#needs-fig).
 
 ## cppcheck
 
@@ -138,17 +140,17 @@ Cette commande va créer un fichier `.build/compile_commands.json`. Il nous suff
 cppcheck --enable=missingInclude,unusedFunction,warning,style,portability,performance -q --project=.build/compile_commands.json --suppressions-list=.cppcheck 2> cppcheck_err.txt
 ```
 
-:::{note}
+::: info
 Le fichier `.cppcheck` est dans le répertoire `material/3.pre-commit/required_files`.
 :::
 
-:::{important}
+::: warning Important
 `cppcheck` est dans l'environnement `lint` : lancez ces commandes avec `pixi run -e lint` ou dans un `pixi shell -e lint`. Le travail de l'intégration continue doit lui aussi installer et utiliser cet environnement.
 :::
 
 Écrivez une étape qui exécute ces deux commandes en même temps. Nous lui donnerons le nom de `Configure`.
 
-:::{tip} Vous aurez besoin de
+::: tip Vous aurez besoin de
 - [Définir le nom](https://docs.github.com/actions/using-workflows/workflow-syntax-for-github-actions#jobsjob_idname)
 - [Définir `run` sur plusieurs lignes](https://docs.github.com/fr/actions/using-workflows/workflow-syntax-for-github-actions#jobsjob_idstepsrun)
 - [Activer le shell pixi](https://github.com/marketplace/actions/setup-pixi#custom-shell-wrapper)
@@ -165,7 +167,7 @@ then
 fi
 ```
 
-:::{note}
+::: info
 Le premier passage de `cppcheck` échoue : dans `include/splinart/spline.hpp`, la variable `unused` reçoit une valeur qui n'est jamais utilisée. C'est ce genre d'erreur que l'outil doit trouver. Supprimez la ligne et relancez le travail. Une correction se trouve dans `material/3.pre-commit/solution`.
 :::
 

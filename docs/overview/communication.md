@@ -1,6 +1,6 @@
 # La communication
 
-:::{hint}Objectifs de cette partie
+::: tip Objectifs de cette partie
 - Identifier les acteurs
 - Mieux cerner les différentes formes de communications
 - Comprendre leurs impacts sur un projet open source
@@ -14,7 +14,7 @@ Si nous y réfléchissons un peu, nous n'aimons généralement pas ne pas savoir
 
 Nous allons voir dans la suite différents documents et outils qui permettent aux acteurs de se sentir bien et en confiance. Ils savent qu'ils trouveront la réponse à leurs interrogations et, si ce n'est pas le cas, ils sauront où s'adresser pour l'avoir.
 
-:::{attention}La langue
+::: warning La langue
 Si vous voulez toucher le plus de monde possible, il est fortement recommandé d'écrire en anglais : les commentaires dans le code, la documentation, les messages des commits, ...
 :::
 
@@ -22,7 +22,7 @@ Si vous voulez toucher le plus de monde possible, il est fortement recommandé d
 
 Pour que votre logiciel open source puisse être utilisé, il doit contenir une licence qui décrit dans quelles conditions celui-ci peut être utilisé. Le choix d'une licence est un vaste sujet et dépasse largement le cadre de cet atelier. Nous ne donnerons ici que quelques pointeurs qui vous permettront d'approfondir la question puis nous expliquerons la mise en œuvre dans le dépôt GitHub.
 
-:::{tip} Ressources aidant au choix d'une licence
+::: tip Ressources aidant au choix d'une licence
 - [Liste des licences](https://opensource.org/licenses/)
 - [The Legal Side of Open Source](https://opensource.guide//legal/)
 - [Science ouverte : codes et logiciels](https://www.ouvrirlascience.fr/wp-content/uploads/2022/10/Passeport_Codes-et-logiciels_WEB.pdf)
@@ -56,13 +56,13 @@ Lorsque vous avez besoin de savoir si un logiciel existe pour vos besoins, que f
 
 Sur GitHub, les informations affichées sur un dépôt sont celles contenues dans le fichier `readme`.
 
-:::{note}
+::: info
 Un fichier de `readme` peut avoir plusieurs extensions `.md`, `.rst` ou sans extension.
 :::
 
 Si c'est la première vue de votre logiciel, vous comprendrez bien qu'il est important de ne pas en négliger sa rédaction. Il existe différents sites qui vous aident sur l'élaboration de son contenu.
 
-:::{tip}Ressources pour écrire un `readme`
+::: tip Ressources pour écrire un `readme`
 - [Make a README](https://www.makeareadme.com/)
 - [Awesome README](https://GitHub.com/matiassingers/awesome-readme)
 - [GitHub README Templates](https://www.readme-templates.com/)
@@ -79,7 +79,7 @@ Voici quelques éléments qui devraient faire partie de votre `readme`:
 - Comment contribuer
 - Une feuille de route du projet (où nous souhaitons aller)
 
-:::{attention}
+::: warning
 Le `readme` n'est pas la documentation de votre logiciel. Il ne doit donc pas être trop long, mais assez complet pour trouver de l'information rapidement.
 
 :::
@@ -118,7 +118,7 @@ Les différentes parties de la documentation peuvent se résumer ainsi (elles se
 
 Pour faciliter l'écriture et rendre disponible cette documentation, vous avez à votre disposition de nombreux outils. En calcul scientifique, [sphinx](https://www.sphinx-doc.org) est très utilisé pour l'écriture et la génération de la documentation en différents formats (html, pdf, epub, ...). Il peut faire le lien avec les docstrings de Python, mais également la documentation de l'API réalisée avec [doxygen](https://www.doxygen.nl/) au travers de l'extension [breathe](https://breathe.readthedocs.io). L'écriture des autres documentations peut se faire en utilisant des fichiers markdowns, reStructuredText ou des notebooks Jupyter.
 
-:::{tip}MyST
+::: tip MyST
 MyST permet d'écrire en markdown tout en offrant une flexibilité que le format reStructuredText offre. Ce document est d'ailleurs rédigé en l'utilisant. Pour plus d'information https://mystmd.org.
 :::
 
@@ -130,7 +130,7 @@ Nous avons vu jusqu'à présent comment, à partir d'un ensemble de documents, o
 
 Avant tout échange, il est bon de rappeler comment vous devez vous comporter et comment les autres personnes doivent également se comporter. Offrir un espace bienveillant et sécurisant est important pour ses contributeurs et sa communauté. Pour ce faire, la plupart des dépôts sur GitHub ayant une forte audience ont un code de conduite (*code of conduct*).
 
-:::{tip} Code of conduct
+::: tip Code of conduct
 Pour plus d'informations et avoir un modèle dans différents formats : https://www.contributor-covenant.org/.
 :::
 
@@ -146,15 +146,11 @@ GitHub offre la possibilité de mettre en place des templates pour les issues et
 
 Voici un exemple de ce qui peut être mis en place lorsqu'une personne clique sur l'onglet `issue` de votre dépôt
 
-```{image} figures/issue_template.png
-:align: center
-```
+![](figures/issue_template.png)
 
 Et si elle clique sur `Bug Report`, elle se retrouve devant un formulaire de ce type
 
-```{image} figures/bug_report.png
-:align: center
-```
+![](figures/bug_report.png)
 
 Il est important de noter que nous avons mis un cadre : nous essayons d'aiguiller la personne le plus possible afin qu'elle se sente à l'aise pour trouver son chemin et qu'elle sache comment initier un dialogue avec vous en fournissant un certain nombre d'éléments. Vous avez gagné un temps précieux et elle aussi.
 
@@ -172,11 +168,9 @@ Enfin, il est également important de savoir comment contribuer au projet, quel 
 
 Voici un exemple : le fichier `CONTRIBUTING.md` de scikit-learn
 
-```{image} figures/scikit-learn-contributing.png
-:align: center
-```
+![](figures/scikit-learn-contributing.png)
 
-:::{tip} Templates
+::: tip Templates
 Si vous recherchez des templates pour toutes les étapes introduites dans ce chapitre ou pour d'autres choses en lien avec la documentation d'un projet open source, vous pouvez aller voir [The Good Docs Project](https://thegooddocsproject.dev/) et ses [templates](https://gitlab.com/tgdp/templates).
 :::
 

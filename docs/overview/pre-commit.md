@@ -1,6 +1,6 @@
 # Faciliter l'ajout de code
 
-:::{hint}Objectifs de cette partie
+::: tip Objectifs de cette partie
 - Mettre un cadre sur le formatage du code source
 - Mettre un cadre sur le processus de développement
 - Commencer à contrôler la qualité du projet
@@ -64,8 +64,7 @@ Vous pouvez aller plus loin et définir les règles de nommage pour vos classes,
 
 Mais, il y a pire dans cet exemple : le code est complètement bugué et, s'il n'y a pas de tests, vous pourriez passer à côté même si nous avons ici grossi le trait. Nous allons voir dans la prochaine partie comment limiter la casse.
 
-(l-analyse-statique)=
-## L'analyse statique
+## L'analyse statique {#l-analyse-statique}
 
 En plus du formatage, vous avez des outils qui vont regarder la syntaxe de votre code sans rien compiler ou exécuter. Là encore, vous en trouverez au moins un pour votre langage préféré
 
@@ -113,7 +112,7 @@ Et, si nous pouvions le faire localement à chaque commit ? C'est l'objet de la 
 
 L'outil [pre-commit](https://pre-commit.com/) va nous permettre d'automatiser l'utilisation des deux outils présentés plus haut et à chaque commit. Il permet de créer des *hooks* git de manière très simple et il est facilement extensible. Vous pouvez aller voir la liste des [hooks](https://pre-commit.com/hooks.html) et trouver votre bonheur.
 
-:::{note} Remarque
+::: info Remarque
 Nous nous intéressons ici à un projet écrit en C++ mais il vous est bien évidemment possible d'utiliser pre-commit pour d'autres langages
 :::
 
@@ -129,7 +128,7 @@ Vous pouvez à présent initier pre-commit à l'aide de la ligne de commande sui
 pixi run -e lint pre-commit install
 ```
 
-:::{attention}
+::: warning
 Si un contributeur ne fait pas le `pre-commit install` localement les hooks ne seront pas installés et donc, aucun test ne sera effectué. Il est important de bien documenter cette étape pour qu'elle rentre dans les habitudes et intervienne juste après le clonage du dépôt.
 :::
 
@@ -148,14 +147,13 @@ Dans le cadre de cet atelier, nous souhaitons vérifier la liste suivante à cha
 - remplacer les tabulations par des espaces (https://github.com/Lucas-C/pre-commit-hooks)
 - vérifier que les changements sont bien compatibles avec le formatage souhaité décrit dans le fichier `.clang-format` (https://github.com/pre-commit/mirrors-clang-format)
 
-(pre_commit_target)=
+<a id="pre_commit_target"></a>
+
 Voici à quoi ressemble le fichier `.pre-commit-config.yaml`
 
-```{literalinclude} ../material/3.pre-commit/solution/.pre-commit-config.yaml
-:language: yaml
-```
+<<< @/../material/3.pre-commit/solution/.pre-commit-config.yaml{yaml}
 
-:::{note}
+::: info
 Par défaut, pre-commit ne s'exécute que sur les fichiers qui concernent le commit en cours. Si vous voulez exécuter la vérification sur l'ensemble des fichiers, vous pouvez le faire à l'aide de la commande
 
 ```bash
@@ -165,6 +163,6 @@ pixi run -e lint pre-commit run --all-files
 
 À partir de maintenant, à chaque fois que vous ferez un commit, l'ensemble de ces règles seront vérifiées.
 
-:::{note} Automatisation
+::: info Automatisation
 Nous verrons dans la suite comment vérifier que ces règles sont vérifiées à chaque commit d'une pull request via GitHub Actions.
 :::
