@@ -1,5 +1,7 @@
 """Fast checks on the files of `material/`: no environment to install."""
 
+import re
+
 import pytest
 
 from conftest import COURSE, MATERIAL, run, step_dir, tree_files
@@ -57,3 +59,17 @@ def test_material_step2_workflow_replayed() -> None:
     workflow = (step_dir("2.first-action/solution") / ".github/workflows/ci.yml").read_text()
     runs = [line.split("run:", 1)[1].strip() for line in workflow.splitlines() if line.strip().startswith(("run:", "- run:"))]
     assert runs == ["pixi run test"], f"update the step2 job of .github/workflows/replay.yml: the workflow runs {runs}"
+
+
+def test_pages_without_myst_directives() -> None:
+    """VitePress shows a MyST directive such as `:::{note}` as plain text instead of failing the build."""
+    directive = re.compile(r"^\s*(:{3,}|`{3,})\{[\w-]+\}", re.MULTILINE)
+    found = [
+        f"{path.relative_to(COURSE)}:{text.count(chr(10), 0, match.start()) + 1}"
+        for root in ("docs", "slides")
+        for path in sorted((COURSE / root).rglob("*.md"))
+        if "node_modules" not in path.parts
+        for text in [path.read_text()]
+        for match in directive.finditer(text)
+    ]
+    assert not found, "MyST directive, use the VitePress syntax (::: info, ::: code-group, <<< @/...): " + ", ".join(found)

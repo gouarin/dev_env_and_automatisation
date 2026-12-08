@@ -212,7 +212,7 @@ pixi run splinart-cpp
 
 Une fenêtre doit s'ouvrir avec un cercle.
 
-:::{note}
+::: info
 Gardez `conda-forge` en premier. pixi applique une priorité stricte entre les `channels` : un paquet présent dans le premier `channel` n'est jamais cherché dans les suivants. Si votre `channel` passe en premier et contient une vieille version d'une dépendance (par exemple `pugixml`), pixi ne prendra pas celle de `conda-forge` et l'installation échouera. `splinart-cpp` n'étant pas sur `conda-forge`, il sera bien pris dans votre `channel`.
 :::
 
