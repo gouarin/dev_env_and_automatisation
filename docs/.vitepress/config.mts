@@ -48,7 +48,8 @@ export default defineConfig({
       {
         text: 'Slides',
         items: [
-          { text: "Tour d'horizon", link: '/slides/overview/', target: '_blank' },
+          { text: 'Jour 1', link: '/slides/jour-1/', target: '_blank' },
+          { text: 'Jour 2', link: '/slides/jour-2/', target: '_blank' },
         ],
       },
     ],

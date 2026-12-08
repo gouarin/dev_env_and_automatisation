@@ -14,7 +14,8 @@ Le site est construit avec [VitePress](https://vitepress.dev) (pages dans `docs/
 
 ```bash
 pixi run dev      # site en local
-pixi run slides   # deck du tour d'horizon en local
+pixi run slides          # slides du jour 1 en local
+pixi run slides jour-2   # slides du jour 2
 pixi run build    # slides puis site, dans docs/.vitepress/dist
 ```
 
