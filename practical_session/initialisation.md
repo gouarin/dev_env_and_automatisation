@@ -109,11 +109,19 @@ Pour vérifier que tout fonctionne, lancez l'application
 pixi run start
 ```
 
-Une fenêtre doit s'ouvrir avec un cercle comme celui présenté plus haut. Lancez ensuite les tests
+Une fenêtre doit s'ouvrir avec un cercle comme celui présenté plus haut. Le tracé dépend d'un tirage aléatoire : il change à chaque lancement. Avec l'option `--seed`, le même nombre donne toujours la même image, et l'option `--output` l'enregistre dans un fichier au lieu de l'afficher
+
+```bash
+.build/splinart-cpp --seed 42 --output cercle.png
+```
+
+Lancez ensuite les tests
 
 ```bash
 pixi run test
 ```
+
+En plus des tests unitaires, le test `image.same_as_reference` dessine une image avec une graine fixe et vérifie qu'elle est identique, pixel par pixel, à `tests/data/reference.png`. C'est un test de non-régression : il échoue dès qu'une modification du code change le dessin. Si le changement est voulu, régénérez la référence avec la commande indiquée en tête de `tests/test_image.cpp`.
 
 Quand tout fonctionne, ajoutez `pixi.toml` et `pixi.lock` dans un commit et poussez-le sur votre dépôt.
 

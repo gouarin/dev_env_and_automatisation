@@ -3,3 +3,6 @@
 .build
 build
 xml
+
+# written by the image test when the image differs from the reference
+test_image_result.png
