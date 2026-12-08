@@ -48,13 +48,27 @@ En retournant sur la page d'accueil de votre dépôt, vous devriez voir apparaî
 
 ## Vérification du titre de la pull request
 
-Nous allons à présent vérifier le titre de la pull request. Tout se passe encore une fois dans la section `on` qui gère les événements. Nous allons à présent utiliser l'événement [`pull_request_target`](https://docs.github.com/actions/using-workflows/events-that-trigger-workflows#pull_request_target) qui intervient à chaque fois qu'une opération est demandée sur l'interface de la pull request.
+Nous allons à présent vérifier le titre de la pull request. Tout se passe encore une fois dans la section `on` qui gère les événements. Nous allons utiliser l'événement [`pull_request`](https://docs.github.com/actions/using-workflows/events-that-trigger-workflows#pull_request) en sélectionnant trois types d'activités
 
-Nous allons sélectionner trois types d'activités
+- `opened` : lorsque la pull request est créée
+- `edited` : lorsque le titre ou la description de la pull request est modifié
+- `synchronize` : lorsque de nouveaux commits sont poussés sur la branche de la pull request
 
-- `opened`: lorsque la pull request est créée
-- `edited`: lorsque le titre de la pull request est modifiée
-- `synchronize`
+```yaml
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - synchronize
+```
+
+Vous trouverez dans la documentation de nombreux exemples qui utilisent plutôt l'événement `pull_request_target`. Celui-ci s'exécute dans le contexte de la branche principale, avec un jeton qui a les droits d'écriture et accès aux secrets du dépôt, même pour une pull request venant d'un fork. C'est une source classique de failles de sécurité. Lire le titre d'une pull request ne demande aucun de ces droits : `pull_request` suffit. Limitez aussi les droits du jeton au strict nécessaire
+
+```yaml
+permissions:
+  pull-requests: read
+```
 
 Nous utiliserons l'action [semantic-pull-request](https://github.com/marketplace/actions/semantic-pull-request) pour la validation.
 
