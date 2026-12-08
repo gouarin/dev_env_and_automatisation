@@ -5,6 +5,8 @@ info: Cadre de développement et automatisation pour l'open source
 lineNumbers: false
 transition: slide-left
 mdc: true
+# GitHub Pages only serves index.html: a slide URL must stay in the hash (#/2)
+routerMode: hash
 fonts:
   sans: Iowan Old Style, Palatino Linotype, Palatino, Georgia
   serif: Iowan Old Style, Palatino Linotype, Palatino, Georgia
