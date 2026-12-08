@@ -62,9 +62,43 @@ jobs:
               env:
                   STEP: ${{ matrix.step }}
 
+    # Step 2 runs its tests on GitHub on every OS: replay its workflow on a matrix.
+    step2:
+        runs-on: ${{ matrix.os }}
+        timeout-minutes: 60
+        strategy:
+            fail-fast: false
+            matrix:
+                os: [ubuntu-latest, macos-latest, windows-latest]
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+
+            - name: Build the learner project at the end of step 2
+              id: learner
+              shell: bash
+              run: |
+                  mkdir learner
+                  cp -R material/0.initialization/required_files/. learner/
+                  cp -R material/1.pixi/solution/. learner/
+                  cp -R material/2.first-action/solution/. learner/
+                  # Use the pixi version of the step 2 workflow
+                  echo "pixi-version=$(grep -m1 'pixi-version:' learner/.github/workflows/ci.yml | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+            - uses: prefix-dev/setup-pixi@v0.11.3
+              with:
+                  pixi-version: ${{ steps.learner.outputs.pixi-version }}
+                  manifest-path: learner/pixi.toml
+                  cache: true
+
+            - name: Run the tests, as the step 2 workflow does
+              working-directory: learner
+              run: pixi run test
+
     # Outside pull requests, nobody watches the run: keep one issue open while the replay fails.
     report:
-        needs: [material, steps]
+        needs: [material, steps, step2]
         if: always() && github.event_name != 'pull_request'
         runs-on: ubuntu-latest
         permissions:
