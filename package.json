@@ -6,11 +6,13 @@
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
-    "slides:dev": "slidev slides/overview/slides.md",
     "slides:build": "node scripts/build-slides.mjs",
     "build": "npm run slides:build && npm run docs:build"
   },
   "devDependencies": {
+    "@fontsource-variable/source-code-pro": "^5.3.2",
+    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
     "@slidev/cli": "^53.2.1",
     "@slidev/theme-default": "^0.25.0",
     "vitepress": "^1.6.4",

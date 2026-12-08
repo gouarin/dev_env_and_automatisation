@@ -83,7 +83,7 @@ Elle reprend l'idée de la figure de [python-packaging-2023](https://github.com/
 
 - Un seul SVG dans un composant Vue (`ProcessFigure`), partagé par les deux decks. Chaque groupe d'éléments apparaît avec `v-click`.
 - Icônes génériques avec un libellé de rôle (« formatage », « tests », « paquet »…), sans logo d'outil ni de langage.
-- Charte commune aux deux decks, avec la pile de polices déjà utilisée dans `slides/overview` (`Iowan Old Style`, `Palatino Linotype`, `Palatino`, `Georgia`), lisible en thème clair et sombre.
+- Charte commune aux deux decks : le thème local `slides/theme` (Source Serif 4 pour les titres, Source Sans 3 pour le texte, Source Code Pro pour le code, polices embarquées), lisible en thème clair et sombre.
 - Une prop `step` fige la figure à une étape et met cette étape en évidence : elle ouvre chaque introduction d'étape pratique pour situer où l'on est. La figure revient complète à la conclusion.
 
 ### « Un rôle, plusieurs outils »
@@ -354,7 +354,7 @@ Deux slides de reprise dans `jour-2/01-fin-pre-commit`, sans refaire toute l'int
 
 - `slides/jour-1/slides.md` et `slides/jour-2/slides.md` importent un fichier par section (`src: ./pages/10-initialisation.md`).
 - `routerMode: hash` dans les deux decks (voir `test_slides_router_mode_hash`).
-- `ProcessFigure` est partagé par les deux decks (addon local ou dossier de composants commun, à choisir à l'implémentation).
+- `ProcessFigure` est partagé par les deux decks : il fait partie du thème local `slides/theme`.
 - Le deck `slides/overview` est remplacé, et le menu « Slides » du site pointe vers les deux jours.
 - La sidebar du site suit l'ordre de la figure pour le tour d'horizon : environnement, faciliter l'ajout de code, configurer son dépôt, GitHub Actions, communication.
 - Les références `docs/...` de ce plan deviennent des liens vers les pages publiées du cours dans les slides, pas des liens vers les sources Markdown.

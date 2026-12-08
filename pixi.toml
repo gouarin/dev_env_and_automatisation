@@ -9,7 +9,7 @@ version = "0.1.0"
 [tasks]
 install = "npm ci"
 dev = { cmd = "npm run docs:dev", depends-on = ["install"] }
-slides = { cmd = "npm run slides:dev", depends-on = ["install"] }
+slides = { cmd = "npx slidev slides/{{ deck }}/slides.md", args = [{ arg = "deck", default = "jour-1" }], depends-on = ["install"] }
 build = { cmd = "npm run build", depends-on = ["install"] }
 preview = { cmd = "npm run docs:preview", depends-on = ["build"] }
 
