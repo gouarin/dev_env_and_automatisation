@@ -73,3 +73,11 @@ def test_pages_without_myst_directives() -> None:
         for match in directive.finditer(text)
     ]
     assert not found, "MyST directive, use the VitePress syntax (::: info, ::: code-group, <<< @/...): " + ", ".join(found)
+
+
+def test_slides_router_mode_hash() -> None:
+    """GitHub Pages answers 404 to `slides/<deck>/2`: each deck must keep the slide number in the hash."""
+    decks = sorted((COURSE / "slides").glob("*/slides.md"))
+    missing = [str(deck.relative_to(COURSE)) for deck in decks if not re.search(r"^routerMode:\s*hash\s*$", deck.read_text(), re.MULTILINE)]
+    assert decks, "no deck found in slides/"
+    assert not missing, "add `routerMode: hash` to the headmatter of: " + ", ".join(missing)
