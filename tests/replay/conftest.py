@@ -79,9 +79,10 @@ def run(
     return result
 
 
-def bash(script: str, cwd: Path, **kwargs) -> subprocess.CompletedProcess[str]:
-    """Run a bash script in the default pixi environment, like `shell: pixi run bash {0}`."""
-    return run(["pixi", "run", "--locked", "bash", "-eo", "pipefail", "-c", script], cwd, **kwargs)
+def bash(script: str, cwd: Path, environment: str = "default", **kwargs) -> subprocess.CompletedProcess[str]:
+    """Run a bash script in a pixi environment, like `shell: pixi run -e <environment> bash {0}`."""
+    cmd = ["pixi", "run", "--locked", "-e", environment, "bash", "-eo", "pipefail", "-c", script]
+    return run(cmd, cwd, **kwargs)
 
 
 def git_commit(path: Path, message: str) -> None:

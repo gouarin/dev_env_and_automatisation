@@ -18,15 +18,7 @@ Voyons voir si pre-commit peut nous aider.
 
 ## pre-commit
 
-Nous décidons donc de mettre en place pre-commit pour que le code soit formaté toujours de la même manière. pre-commit est déjà installé dans l'environnement de pixi et, de ce fait, vous ne devriez pas être obligé de l'installer.
-
-:::{attention}
-Vous devez être dans le shell de l'environnement pixi pour avoir la commande pre-commit
-
-```bash
-pixi shell
-```
-:::
+Nous décidons donc de mettre en place pre-commit pour que le code soit formaté toujours de la même manière.
 
 :::{note}
 N'oubliez pas de retourner dans la branche `main` et de faire
@@ -38,20 +30,62 @@ git pull
 pour récupérer les derniers changements.
 :::
 
-Nous allons créer à présent une nouvelle branche `add-pre-commit` dans laquelle nous allons ajouter le fichier `.pre-commit-config.yaml` comme indiqué [ici](#pre_commit_target).
+Nous allons créer à présent une nouvelle branche `add-pre-commit`.
+
+### Un environnement pour l'analyse du code
+
+pre-commit, et `cppcheck` que nous verrons plus bas, ne servent ni à compiler ni à lancer `splinart-cpp`. Plutôt que de les ajouter à l'environnement de tout le projet, nous allons créer avec pixi un environnement réservé à l'analyse du code. Ajoutez à votre `pixi.toml`
+
+```toml
+[feature.lint.dependencies]
+pre-commit = ">=4.7.0,<5"
+cppcheck = ">=2.22.0,<3"
+
+[environments]
+default = { solve-group = "default" }
+lint = { features = ["lint"], solve-group = "default" }
+```
+
+puis lancez `pixi lock` pour mettre à jour `pixi.lock`.
+
+- Une *feature* regroupe des dépendances (ici `lint`). Elle n'est installée que dans les environnements qui la demandent.
+- L'environnement `lint` contient les dépendances du projet et celles de la feature `lint`. L'environnement `default` reste inchangé : c'est lui que `pixi run test` utilise.
+- Le `solve-group` commun impose les mêmes versions dans les deux environnements : les outils d'analyse voient exactement les bibliothèques utilisées pour compiler.
+
+:::{tip}
+Vous pouvez obtenir le même résultat en ligne de commande
+
+```bash
+pixi add --feature lint pre-commit cppcheck
+pixi workspace environment add lint --feature lint --solve-group default
+pixi workspace environment add default --solve-group default --force
+```
+:::
+
+Pour lancer une commande dans cet environnement, il suffit d'ajouter `-e lint`, par exemple `pixi run -e lint pre-commit --version`. Vous pouvez aussi ouvrir un shell dans cet environnement
+
+```bash
+pixi shell -e lint
+```
+
+N'oubliez pas de commiter les fichiers `pixi.toml` et `pixi.lock` : c'est cet environnement que l'intégration continue va installer.
+
+### Configuration de pre-commit
+
+Ajoutez le fichier `.pre-commit-config.yaml` comme indiqué [ici](#pre_commit_target).
 
 Il vous faut également ajouter le fichier `.clang-format` qui définit les règles de formatage qui se trouve dans le répertoire `material/3.pre-commit/required_files`.
 
 Exécutez l'initialisation des **hooks** à l'aide de la ligne de commande
 
 ```bash
-pre-commit install
+pixi run -e lint pre-commit install
 ```
 
 Exécutez maintenant les vérifications sur l'ensemble des répertoires et regardez les résultats
 
 ```bash
-pre-commit run --all-files
+pixi run -e lint pre-commit run --all-files
 ```
 
 Vous pouvez pousser les changements. Nous souhaitons à présent que cette erreur ne se reproduise pas. Pour cela, ajoutez un travail dans le fichier `ci.yml` qui met en place le pre-commit et qui vérifie que ce qui est modifié vérifie bien les règles établies.
@@ -109,13 +143,7 @@ Le fichier `.cppcheck` est dans le répertoire `material/3.pre-commit/required_f
 :::
 
 :::{important}
-`cppcheck` ne fait pas encore partie de votre environnement. Ajoutez-le avec
-
-```bash
-pixi add cppcheck
-```
-
-et n'oubliez pas de commiter les fichiers `pixi.toml` et `pixi.lock` : c'est cet environnement que l'intégration continue va installer.
+`cppcheck` est dans l'environnement `lint` : lancez ces commandes avec `pixi run -e lint` ou dans un `pixi shell -e lint`. Le travail de l'intégration continue doit lui aussi installer et utiliser cet environnement.
 :::
 
 Écrivez une étape qui exécute ces deux commandes en même temps. Nous lui donnerons le nom de `Configure`.
@@ -124,6 +152,7 @@ et n'oubliez pas de commiter les fichiers `pixi.toml` et `pixi.lock` : c'est cet
 - [Définir le nom](https://docs.github.com/actions/using-workflows/workflow-syntax-for-github-actions#jobsjob_idname)
 - [Définir `run` sur plusieurs lignes](https://docs.github.com/fr/actions/using-workflows/workflow-syntax-for-github-actions#jobsjob_idstepsrun)
 - [Activer le shell pixi](https://github.com/marketplace/actions/setup-pixi#custom-shell-wrapper)
+- [Installer un autre environnement que `default`](https://github.com/marketplace/actions/setup-pixi#multiple-environments)
 :::
 
 Si cette commande écrit dans le fichier `cppcheck_err.txt` alors il y a une erreur. Nous devons donc le vérifier. Ajoutez une étape qui fait la chose suivante
