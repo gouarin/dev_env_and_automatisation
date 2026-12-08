@@ -12,7 +12,7 @@
 <style>
 .dv-cover { display: grid; grid-template-rows: 1fr auto; }
 .dv-cover-body { align-self: center; display: flex; flex-direction: column; gap: 28px; }
-.dv-cover-body h1 { font-size: 76px; line-height: 1.04; max-width: 15em; }
-.dv-cover-body p { font-size: 32px; color: var(--dv-muted); }
+.dv-cover-body h1 { font-size: 60px; line-height: 1.1; max-width: 18em; text-wrap: balance; }
+.dv-cover-body p { font-size: 28px; color: var(--dv-muted); }
 .dv-cover-foot { display: flex; justify-content: space-between; padding-bottom: 40px; font-size: 20px; color: var(--dv-muted); }
 </style>
