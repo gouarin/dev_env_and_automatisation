@@ -14,11 +14,11 @@ layout: figure
 
 ---
 
-## Des règles vérifiées par une machine
+## Relire le fond plutôt que le formatage
 
-- Le code de `splinart-cpp` est mal formaté et ne suit aucune convention.
-- Sans règle écrite, chaque contributeur apporte la sienne.
-- On vérifie en local avant le commit, et en CI pour ceux qui n'ont pas installé les hooks.
+- Le code de `splinart-cpp` mélange les styles et les noms de fonctions ne suivent pas de convention commune.
+- pre-commit exécute clang-format et les autres hooks avant chaque commit.
+- cppcheck complète cette vérification ; la CI exécute les deux, même si les hooks ne sont pas installés dans un clone.
 
 ---
 
@@ -36,16 +36,16 @@ needs prend l'identifiant du travail, pas son titre. À la fin, tests dépend de
 
 ---
 
-## Les pièges en local
+## En local : installation et premier passage
 
-- `pre-commit install` dans chaque clone, sinon les hooks ne tournent pas.
-- Le premier passage reformate et échoue : ajoutez les fichiers, recommitez.
+- Lancez `pre-commit install` dans chaque clone, sinon les hooks ne tournent pas.
+- Le premier passage reformate et échoue : relancez-le après avoir ajouté les fichiers modifiés, puis commitez.
 - `no-commit-to-branch` refuse tout commit sur `main` : travaillez sur une branche.
-- L'environnement `lint` garde le même `solve-group` que `default`.
+- Le `solve-group` commun aligne les versions des bibliothèques dans `lint` et `default`.
 
 ---
 
-## Les pièges en CI
+## En CI : deux vérifications différentes
 
 - `pre-commit` : une action dédiée du Marketplace, sur un seul système.
 - `cppcheck` : l'environnement `lint` avec `setup-pixi`, et le shell `pixi run -e lint bash {0}`.

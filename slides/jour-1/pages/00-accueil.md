@@ -2,12 +2,12 @@
 layout: default
 ---
 
-## Ce que vous saurez faire à la fin
+## À l'issue de la formation
 
-- Rendre un projet reproductible sur Linux, macOS et Windows.
-- Faire vérifier chaque contribution par une machine, pas par un relecteur.
-- Publier documentation, versions et paquets sans geste manuel.
-- Écrire et lire vos propres workflows GitHub Actions.
+- Décrire un environnement de développement commun à Linux, macOS et Windows.
+- Automatiser les vérifications répétitives pour consacrer la relecture au fond.
+- Construire et publier la documentation avec GitHub Actions.
+- Préparer une version et un paquet à partir de règles explicites, sans refaire chaque opération à la main.
 
 <!--
 9h30, 15 min pour tout l'accueil.
@@ -19,9 +19,9 @@ Se présenter en deux phrases, puis tour de table court : prénom, labo, langage
 ## Un exemple en C++, des outils pour tous les langages
 
 - Le support est `splinart-cpp`, un petit code de generative art déjà écrit.
-- On n'écrit pas de C++ : on construit le cadre autour du code.
+- Vous n'avez pas à connaître le C++ : les seules modifications demandées seront des corrections ciblées, signalées par les outils d'analyse.
 - Chaque outil remplit un rôle : environnement, formatage, tests, CI, version, paquet.
-- Le rôle ne dépend pas du langage, seul le nom de l'outil change.
+- La démarche reste la même d'un langage à l'autre ; les outils changent parfois.
 
 <!--
 Rassurer ceux qui ne font pas de C++ : on ne leur demandera pas de lire le code.

@@ -20,8 +20,8 @@ layout: figure
 
 ## D'abord en local, ensuite dans la CI
 
-- Chaque étape vérifiée à la main se comprend avant d'être automatisée.
-- À la fin, publier une release suffit à construire et déposer le paquet.
+- Construisez et installez d'abord le paquet localement : vous distinguerez une erreur de recette d'une erreur de workflow.
+- Une fois cette chaîne validée, une release publiée suffit à construire et déposer le paquet.
 
 <Pipeline :stages="['Recette', 'Paquet local', 'Test', 'anaconda.org', 'conda.yml']" />
 
@@ -47,7 +47,7 @@ Le test de la recette vérifie que splinart-cpp --help répond.
 - Il construit sur chaque pull request, sur demande et à chaque release publiée.
 - Il ne dépose sur anaconda.org que pour une release.
 - Quatre runners : Linux, macOS Intel, macOS Apple Silicon, Windows.
-- Pour le tester : une nouvelle release, donc une pull request `feat:` ou `fix:`.
+- Pour créer la release de test avec release-please, il faut un commit `feat:` ou `fix:` depuis la précédente.
 
 <!--
 run-install: false : la construction n'a pas besoin de l'environnement du projet.
@@ -57,7 +57,7 @@ Runners : ubuntu-latest, macos-15-intel, macos-latest, windows-latest.
 
 ---
 
-## Les pièges
+## Avant de publier
 
 - Ne commitez jamais le jeton anaconda.org : secret `ANACONDA_TOKEN`, transmis via `ANACONDA_API_KEY`.
 - Remplacez `votre_compte` par le vôtre.
@@ -68,7 +68,7 @@ Runners : ubuntu-latest, macos-15-intel, macos-latest, windows-latest.
 ## Au-delà du C++, et rattrapage
 
 - release-please et les commits conventionnels ne dépendent pas du langage.
-- Le paquet, si : conda pour tous, PyPI pour Python, crates.⁠io pour Rust.
+- Le paquet, si : conda pour tous, PyPI pour Python, crates.io pour Rust.
 - Pour une vraie diffusion, visez conda-forge plutôt qu'un channel personnel.
 
 <p class="dv-ref">Correction : <code>material/6.packaging/solution</code><br>Sur GitHub : release <code>v0.0.1</code>, secrets <code>RELEASE_PLEASE</code> et <code>ANACONDA_TOKEN</code>, droit de créer des pull requests.</p>

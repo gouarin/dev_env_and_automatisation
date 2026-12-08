@@ -16,9 +16,9 @@ layout: figure
 
 ## « Ça passe chez moi » ne suffit pas
 
-- On veut la preuve, sur chaque pull request, que le projet compile.
-- Et que les tests passent sur Linux, macOS et Windows.
-- Sans que personne n'ait à le lancer à la main.
+- Votre machine ne teste qu'une configuration, avec les outils déjà installés.
+- Sur chaque pull request, un runner propre vérifie la compilation et les tests.
+- La matrice donne le même résultat pour Linux, macOS et Windows, visible par tous les relecteurs.
 
 ---
 
@@ -35,7 +35,7 @@ layout: figure
 
 - Le premier lancement s'arrête sur `pixi: command not found`.
 - Le runner ne connaît pas pixi : cherchez une action qui l'installe dans le Marketplace.
-- Lisez sa documentation : elle installe l'environnement à partir de `pixi.lock`.
+- Dans sa documentation, repérez comment elle exploite `pixi.lock` et comment activer le cache.
 
 <!--
 Notes formateur, ne pas projeter avant la recherche : la correction utilise actions/checkout, prefix-dev/setup-pixi avec cache: true, puis pixi run test.
@@ -44,12 +44,12 @@ Donner le nom de l'action uniquement pour débloquer.
 
 ---
 
-## Les pièges
+## Les points qui font échouer la CI
 
 - Le workflow ne part que sur une pull request : pousser la branche ne suffit pas.
-- Un `pixi.toml` modifié sans `pixi lock` fait échouer la CI.
-- Dans une matrice, mettez les versions entre guillemets : `3.10` devient `3.1`.
-- macOS et Windows sont lents : activez le cache de l'action.
+- Un `pixi.toml` modifié sans `pixi lock` rend le lockfile incohérent avec le projet.
+- Sans guillemets, YAML interprète la version `3.10` comme le nombre `3.1`.
+- Les premières installations sur macOS et Windows sont longues : activez le cache de l'action.
 
 ---
 

@@ -7,7 +7,7 @@ layout: default
 <Pipeline mono :stages="[['pre-commit', 'cppcheck'], 'tests|Linux, macOS, Windows']" />
 
 - `tests` dépend des deux vérifications rapides avec `needs`.
-- Une vérification qui échoue arrête tout avant les tests, plus longs.
+- Si `pre-commit` ou `cppcheck` échoue, les tests ne démarrent pas.
 
 ---
 

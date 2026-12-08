@@ -14,9 +14,9 @@ Cinq rôles, dans l'ordre de la figure
 
 ## « Ça marche chez moi »
 
-- Des dépendances système différentes d'une machine à l'autre.
-- Des versions qui dérivent entre deux installations.
-- Une demi-journée perdue par chaque nouveau contributeur.
+- Quelles bibliothèques faut-il installer, et dans quelles versions ?
+- Le problème vient-il du code ou d'une dépendance mise à jour ?
+- Comment une nouvelle personne peut-elle compiler et tester sans demander toutes les commandes ?
 
 <p class="dv-ref">Cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/overview/environment">environnement de développement</a></p>
 
@@ -57,28 +57,44 @@ Montrer pixi.toml et pixi.lock, pas seulement les commandes.
 -->
 
 ---
+layout: two-cols
+---
 
-## Faciliter l'ajout de code
+## Le formatage ne corrige pas le code
 
-- **Formatage** : on n'en discute plus en revue.
-- **Analyse statique** : les erreurs que le formatage ne voit pas.
-- **pre-commit** : un fichier, des hooks pour tous les langages, la même vérification en local et en CI.
+::left::
+
+```cpp
+int Func(std::vector<double>& a)
+{
+    for (std::size_t i = 0; i < 10; )
+    {
+        a[i] = 1.;
+    }
+}
+```
+
+::right::
+
+- **clang-format** applique le style choisi, mais laisse `i` inchangé.
+- **clang-tidy** signale la boucle infinie et peut vérifier le nommage.
+- **pre-commit** lance les vérifications retenues avant chaque commit.
 
 <p class="dv-ref">Cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/overview/pre-commit">faciliter l'ajout de code</a></p>
 
 <!--
-15 min. Montrer l'exemple Func du cours, avant et après formatage.
-Sur le même exemple : nommage, boucle infinie, erreur de compilation, que seul l'analyse statique ou le compilateur trouvent.
-cppcheck pour les vérifications rapides, clang-tidy pour les travaux longs.
+15 min. Cet exemple est déjà formaté : le problème de fond est toujours présent.
+Dans le cours, l'appel Func(std::vector<double>(10)) produit aussi une erreur de compilation, car Func attend une référence non constante.
+cppcheck servira aux vérifications rapides, clang-tidy aux travaux longs.
 -->
 
 ---
 
-## Le compromis
+## Automatiser sans ralentir
 
-- Des hooks lents ne seront pas adoptés : gardez-les rapides.
-- Les vérifications longues partent dans la CI, ou la nuit.
-- `pre-commit install` reste nécessaire dans chaque clone.
+- Choisissez des hooks rapides, sinon ils seront contournés.
+- Réservez les analyses coûteuses à un workflow de nuit.
+- Installez les hooks après chaque clone avec `pre-commit install`.
 
 <!--
 Hooks génériques du cours : check-yaml, end-of-file-fixer, trailing-whitespace, no-commit-to-branch, en plus de clang-format.
@@ -107,27 +123,45 @@ Si le temps le permet : retirer le wiki, activer les Discussions.
 type(étendue): description
 ```
 
-- `fix` corrige, `feat` ajoute, `docs` et `ci` ne touchent pas au code livré.
-- Le type dit quel numéro de version change.
-- release-please en tire la version et le changelog, le jour 2.
+- `fix` décrit une correction, `feat` une fonctionnalité ; ils font évoluer le numéro de version.
+- `docs`, `ci` ou `chore` renseignent l'historique, mais ne suffisent pas à déclencher une release avec notre configuration.
+- release-please utilise ces titres pour préparer le changelog et la version, le jour 2.
 
 <!--
 Lien avec SemVer : fix pour la version corrective, feat pour la version mineure. On y revient en détail le jour 2.
 -->
 
 ---
+layout: two-cols
+---
 
-## GitHub Actions
+## Un premier workflow
 
-- Un **workflow** : un fichier YAML dans `.github/workflows/`.
-- Il contient des **travaux** (jobs), chacun sur un runner Linux, macOS ou Windows.
-- Chaque travail enchaîne des **étapes** : une commande, ou une action.
-- `on` dit quand il se déclenche, `needs` enchaîne les travaux.
+::left::
+
+```yaml
+name: "Print hello"
+
+on: pull_request
+
+jobs:
+  print-hello:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Hello !!!"
+```
+
+::right::
+
+- `on` choisit l'événement : ici, une pull request.
+- Le travail `print-hello` s'exécute sur un runner Ubuntu.
+- Son unique étape lance une commande shell.
+- Avec plusieurs travaux, `needs` définit leurs dépendances.
 
 <p class="dv-ref">Cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/overview/intro-github-actions">GitHub Actions</a></p>
 
 <!--
-15 min. Partir de l'exemple Print hello du cours : name, on, jobs, runs-on, steps, run.
+15 min. Faire lire le fichier de haut en bas. Un workflow est un fichier de .github/workflows/, composé de travaux, eux-mêmes composés d'étapes.
 -->
 
 ---
@@ -154,7 +188,7 @@ Si le temps le permet : GitHub Actions parmi les autres services, GitLab CI/CD.
 <p class="dv-ref">Cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/overview/communication">la communication</a></p>
 
 <!--
-10 min. Ce n'est pas automatisable, mais c'est ce qui fait venir et rester les autres.
+10 min. Ces fichiers répondent aux questions avant même le premier échange avec les mainteneurs.
 Le cours recommande d'écrire code, documentation et commits en anglais pour toucher un public large.
 Si le temps le permet : les types de documentation.
 -->

@@ -22,11 +22,11 @@ layout: figure
 
 ---
 
-## Une version en un clic
+## Une release à partir de l'historique
 
-- Publier à la main, c'est oublier le changelog, le tag ou le numéro.
-- On veut que la version et le changelog se calculent à partir des commits.
-- Il ne reste qu'à fusionner une pull request.
+- Numéro de version, changelog, tag et archive doivent rester cohérents.
+- Avec le squash merge, les titres des pull requests fournissent les informations nécessaires.
+- release-please prépare la release ; vous relisez et fusionnez sa pull request avant de lancer la publication.
 
 <p class="dv-ref">Dans l'ordre : <code>version.txt</code> et la release <code>v0.0.1</code>, la vérification des titres de pull requests, puis release-please.</p>
 
@@ -40,8 +40,8 @@ MAJEURE . MINEURE . CORRECTIVE
 ```
 
 - `fix` augmente la version corrective, `feat` la version mineure.
-- Tant que la majeure vaut `0`, une version mineure peut tout casser.
-- Le projet reste en `0.x` pendant la formation.
+- En `0.x`, l'API n'est pas encore considérée comme stable.
+- Le projet reste dans cette phase pendant la formation.
 
 ---
 
@@ -59,7 +59,7 @@ Utiliser pull_request, pas pull_request_target : ce dernier donne les droits d'�
 
 ## release-please en trois temps
 
-1. Fusionnez une pull request `feat:` ou `fix:` : les commits `ci`, `docs` ou `chore` ne déclenchent rien.
+1. Fusionnez une pull request `feat:` ou `fix:` : seuls, les commits `ci`, `docs` ou `chore` ne suffisent pas à créer une release.
 2. Le premier passage ouvre la pull request de version. Fusionnez-la.
 3. Le second passage crée la release et le tag.
 
@@ -73,7 +73,7 @@ release-please-config.json et .release-please-manifest.json sont fournis. Sans l
 ## Jetons et permissions
 
 - Les événements créés avec `GITHUB_TOKEN` ne déclenchent pas d'autres workflows.
-- Créez un jeton personnel *fine-grained* : `Contents` et `Pull requests` en lecture-écriture.
+- Créez un jeton personnel *fine-grained*, limité à votre dépôt : `Contents` et `Pull requests` en lecture-écriture.
 - Rangez-le dans le secret `RELEASE_PLEASE`.
 - Autorisez GitHub Actions à créer des pull requests : `Settings > Actions > General`.
 

@@ -16,9 +16,9 @@ layout: figure
 
 ## Une documentation qui suit le code
 
-- Une documentation construite à la main finit par décrire un autre code.
-- On la reconstruit à chaque changement.
-- On la publie à une seule adresse, celle du dépôt de référence.
+- Sans génération automatique, les exemples et la référence d'API vieillissent indépendamment du code.
+- Ici, le site est reconstruit pour les pull requests vers `main` et après chaque fusion.
+- Seul le dépôt de référence publie sur son adresse GitHub Pages, pas les forks.
 
 ---
 
@@ -48,12 +48,12 @@ L'exemple paths sert à expliquer, mais le doc.yml final de la correction ne fil
 
 ---
 
-## Les pièges
+## Avant le premier déploiement
 
 - L'environnement `doc` n'a pas besoin du compilateur : `no-default-feature = true`.
 - Réglez `Settings > Pages > Source` sur GitHub Actions avant le premier déploiement.
 - Le déploiement demande des permissions et l'environnement `github-pages`.
-- Le premier `deploy`, lancé depuis la pull request, échoue : c'est attendu.
+- Avec les règles par défaut, le premier `deploy` depuis la pull request échoue : c'est l'échec attendu avant d'ajouter la condition sur `main`.
 
 <!--
 Permissions : contents: read, pages: write, id-token: write.
@@ -65,7 +65,7 @@ Ajouter le bloc concurrency du cours. needs: build reprend le nom de votre trava
 
 ## Au-delà du C++, et rattrapage
 
-- Sphinx, Doxygen et Breathe sont propres au C++ ; Sphinx ou MkDocs en Python, rustdoc en Rust.
+- Doxygen et Breathe servent ici à intégrer l'API C++ dans Sphinx. En Python, on utilise directement Sphinx ou MkDocs ; en Rust, rustdoc.
 - Le workflow reste le même : construire, déposer, publier depuis `main`, ignorer les forks.
 - Pour aller plus loin : la fin du chapitre explique `sphinx-quickstart` et la configuration de Doxygen.
 

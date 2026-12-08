@@ -22,11 +22,11 @@ Toujours l'intégration continue, mais côté vérifications de nuit.
 
 ---
 
-## Tout ne peut pas attendre une pull request
+## Toutes les vérifications n'ont pas leur place dans une pull request
 
-- clang-tidy prend plusieurs minutes : personne ne l'attendra à chaque pull request.
-- On le lance la nuit.
-- Et seulement si `main` a changé depuis la veille.
+- Sur une base de code importante, clang-tidy peut devenir trop coûteux pour chaque contribution.
+- On le lance la nuit, sans faire attendre le contributeur.
+- Le calcul du nombre de commits évite cette analyse quand `main` n'a pas changé depuis la veille.
 
 ---
 
@@ -40,10 +40,10 @@ Toujours l'intégration continue, mais côté vérifications de nuit.
 
 ---
 
-## Les pièges
+## Cadence, sorties et première analyse
 
 - `schedule` ne tourne que sur la branche par défaut, en UTC, souvent en retard : testez aussi sur `pull_request`.
-- Après 60 jours sans activité, GitHub désactive le workflow.
+- Sur un dépôt public, 60 jours sans activité désactivent le workflow entier.
 - Une sortie se déclare deux fois : `>> "$GITHUB_OUTPUT"` dans l'étape, `outputs` dans le travail.
 - Le premier passage de clang-tidy échoue : corrigez jusqu'à ce qu'il passe.
 

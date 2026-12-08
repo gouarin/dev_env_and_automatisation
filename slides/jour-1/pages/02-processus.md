@@ -26,19 +26,19 @@ Un clic par étape. Raconter :
 [click] 4 : le dépôt GitHub, la branche protégée, les pull requests.
 [click] 5 : l'intégration continue relance tout, sur chaque pull request.
 [click] 6 : la documentation est publiée automatiquement.
-[click] 7 : versions et paquets sortent sans geste manuel.
+[click] 7 : release-please prépare la version ; la publication d'une release déclenche la construction du paquet.
 [click] 8 : arrivent les utilisateurs.
-[click] 9 : puis les contributeurs, qui reviennent par les issues et les pull requests. C'est pour eux que tout le cadre existe.
+[click] 9 : puis les contributeurs, qui reviennent par les issues et les pull requests. Ils retrouvent le même cadre pour proposer leurs changements.
 -->
 
 ---
 
 ## Pourquoi un cadre
 
-- Les tâches répétitives finissent par être oubliées ou mal faites.
-- Le temps des mainteneurs est la ressource la plus rare du projet.
-- Les utilisateurs font confiance à un projet testé et versionné.
-- Un contributeur reste si sa première pull request est simple à faire.
+- Les mêmes commandes, dans le même environnement, limitent les problèmes d'installation.
+- Les revues portent sur les algorithmes et les choix techniques, pas sur l'indentation.
+- La CI conserve le résultat des vérifications avec chaque pull request.
+- Une documentation, une version et un paquet à jour rendent le projet plus simple à essayer.
 
 <!--
 Demander : qui a déjà perdu une journée à cause d'une version de dépendance ? D'un formatage ? D'une release oubliée ?
@@ -58,10 +58,10 @@ Demander : qui a déjà perdu une journée à cause d'une version de dépendance
 | Avant commit | pre-commit | pre-commit | pre-commit | pre-commit |
 | Intégration continue | GitHub Actions | GitHub Actions | GitHub Actions | GitHub Actions |
 | Version | release-please | release-please | release-please | release-please |
-| Paquet | conda | conda, PyPI | conda, crates.⁠io | conda |
+| Paquet | conda | conda, PyPI | conda, crates.io | conda |
 
 <!--
-Le message : la moitié basse du tableau est la même pour tous les langages, et c'est elle qui prend le plus de temps à mettre en place. C'est ce qu'on va faire.
+Faire lire le tableau par lignes. Les outils de la partie haute changent selon le langage. pre-commit, GitHub Actions et release-please restent les mêmes : c'est sur eux que nous passerons le plus de temps.
 -->
 
 ---

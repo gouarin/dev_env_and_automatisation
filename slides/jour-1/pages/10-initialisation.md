@@ -21,25 +21,32 @@ layout: figure
 -->
 
 ---
+layout: two-cols
+---
 
 ## Le support : splinart-cpp
 
-- Un code de generative art en C++, sous licence BSD, déjà écrit.
-- `include`, `src`, `examples` et `tests`.
-- Dépendances : xtensor, OpenCV, CLI11, plus le compilateur, CMake, Ninja et googletest.
-- Vous n'avez pas à comprendre ni à modifier le C++.
+::left::
+
+- Un programme de generative art en C++, sous licence BSD.
+- Le code est fourni dans `include` et `src`, avec des exemples et des tests googletest.
+- Il utilise xtensor, OpenCV et CLI11. CMake, Ninja et le compilateur servent à le construire.
+
+::right::
+
+![Un cercle généré par splinart-cpp](/splinart.png){.dv-splinart}
 
 <!--
-Montrer une image produite par splinart si possible.
+Le C++ n'est pas le sujet. Les participants ne l'écrivent pas ; ils corrigeront seulement quelques défauts relevés par cppcheck et clang-tidy.
 -->
 
 ---
 
 ## Pourquoi commencer par l'environnement
 
-- Le code compile chez son auteur. On veut qu'il compile chez tout le monde.
-- Sur trois systèmes, avant même d'écrire la CI.
-- Une commande par action : configurer, compiler, lancer, tester.
+- Le projet est fourni sans description de son environnement : c'est le premier manque à corriger.
+- Décrivez les dépendances une fois, puis utilisez les mêmes commandes sur trois systèmes.
+- La CI reprendra ensuite ces commandes au lieu de dupliquer la procédure.
 
 ---
 
@@ -51,15 +58,16 @@ Montrer une image produite par splinart si possible.
 
 ---
 
-## Les pièges
+## Avant de lancer les commandes
 
-- Copiez `required_files` **en dehors** du dépôt du cours : pas de dépôt git dans un dépôt git.
-- Ajoutez les plateformes tout de suite : `pixi workspace platform add linux-64 osx-arm64 win-64`.
+- Copiez `material/0.initialization/required_files` **en dehors** du dépôt du cours : pas de dépôt git dans un dépôt git.
+- Ajoutez `linux-64`, `osx-arm64` et `win-64` dès l'initialisation pour que `pixi.lock` couvre la future CI.
 - Le premier `pixi install` est long : lancez-le tôt.
 - Les tâches s'enchaînent avec `depends-on`, tout se construit dans `.build`.
 - Commitez `pixi.toml` **et** `pixi.lock`.
 
 <!--
+La commande pour les plateformes est : pixi workspace platform add linux-64 osx-arm64 win-64.
 Sans écran (machine distante, WSL) : pixi run start ne peut pas ouvrir de fenêtre, utiliser .build/splinart-cpp --seed 42 --output cercle.png.
 Le test image.same_as_reference compare l'image pixel par pixel : il attrape toute modification du dessin.
 Protéger main dès maintenant : toutes les étapes suivantes passent par une pull request.
