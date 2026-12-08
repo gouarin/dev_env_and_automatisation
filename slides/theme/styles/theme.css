@@ -1,0 +1,124 @@
+/* Palette: warm paper in light mode, warm charcoal in dark mode.
+   The accent only marks code, list markers and links, never running text. */
+:root {
+  --dv-bg: #fcfbf8;
+  --dv-ink: #1e1d1b;
+  --dv-muted: #63605a;
+  --dv-rule: #dcd8cf;
+  --dv-accent: #8e2f1c;
+  --dv-tint: #f3e4df;
+  --dv-code-bg: #f2efe8;
+  --dv-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
+  --dv-sans: 'Source Sans 3 Variable', 'Source Sans 3', 'Segoe UI', sans-serif;
+  --dv-mono: 'Source Code Pro Variable', 'Source Code Pro', Menlo, Consolas, monospace;
+  --slidev-code-background: var(--dv-code-bg);
+  --slidev-code-font-family: var(--dv-mono);
+  --slidev-code-font-size: 20px;
+  --slidev-code-line-height: 1.6;
+  --slidev-code-radius: 6px;
+  --slidev-code-padding: 20px 28px;
+}
+
+.slidev-layout pre, .slidev-layout .slidev-code { font-weight: 450; }
+
+html.dark {
+  --dv-bg: #171615;
+  --dv-ink: #eeebe5;
+  --dv-muted: #a6a199;
+  --dv-rule: #3a3734;
+  --dv-accent: #e59a84;
+  --dv-tint: #3a2a24;
+  --dv-code-bg: #22201e;
+}
+
+.slidev-layout {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0 112px;
+  background: var(--dv-bg);
+  color: var(--dv-ink);
+  font-family: var(--dv-sans);
+  font-size: 30px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+}
+
+.slidev-layout h1,
+.slidev-layout h2 {
+  margin: 0;
+  font-family: var(--dv-serif);
+  font-weight: 600;
+  color: var(--dv-ink);
+  letter-spacing: -0.005em;
+  font-optical-sizing: auto;
+}
+.slidev-layout h1 { font-size: 56px; line-height: 1.1; }
+.slidev-layout h2 { font-size: 40px; line-height: 1.15; }
+.slidev-layout h3 {
+  margin: 0 0 12px;
+  font-family: var(--dv-sans);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--dv-muted);
+}
+
+.slidev-layout p { margin: 0; }
+.slidev-layout strong { font-weight: 650; }
+.slidev-layout a { color: var(--dv-accent); text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+
+.slidev-layout ul,
+.slidev-layout ol { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.slidev-layout ul { list-style: none; }
+.slidev-layout ul > li { position: relative; padding-left: 38px; }
+.slidev-layout ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.66em;
+  width: 14px;
+  height: 3px;
+  background: var(--dv-accent);
+}
+.slidev-layout ol { padding-left: 38px; }
+.slidev-layout ol > li::marker { color: var(--dv-accent); font-weight: 600; }
+.slidev-layout li ul { margin-top: 10px; gap: 8px; font-size: 0.86em; color: var(--dv-muted); }
+.slidev-layout li ul > li::before { background: var(--dv-rule); }
+
+.slidev-layout :not(pre) > code {
+  font-family: var(--dv-mono);
+  font-size: 0.84em;
+  font-weight: 450;
+  color: var(--dv-accent);
+  background: none;
+  padding: 0;
+}
+/* Slidev and Shiki set their own monospace stack on code blocks. */
+.slidev-layout pre,
+.slidev-layout pre code,
+.slidev-layout pre span,
+.slidev-layout .slidev-code { font-family: var(--dv-mono) !important; }
+.slidev-layout .slidev-code-wrapper { margin: 0; }
+.slidev-layout pre.shiki { background: var(--dv-code-bg) !important; }
+
+.slidev-layout table { border-collapse: collapse; font-size: 22px; line-height: 1.3; width: 100%; }
+.slidev-layout th { text-align: left; font-weight: 600; color: var(--dv-muted); border-bottom: 2px solid var(--dv-rule); padding: 8px 16px 8px 0; }
+.slidev-layout td { border-bottom: 1px solid var(--dv-rule); padding: 8px 16px 8px 0; vertical-align: top; }
+.slidev-layout td code { font-size: 0.9em; }
+
+.slidev-layout blockquote {
+  margin: 0;
+  padding: 0 0 0 24px;
+  border-left: 3px solid var(--dv-accent);
+  color: var(--dv-ink);
+  font-family: var(--dv-serif);
+  font-style: italic;
+}
+
+/* The note under a slide: course chapter, correction. */
+.slidev-layout .dv-ref { font-size: 22px; color: var(--dv-muted); }
+.slidev-layout .dv-ref a { color: inherit; }
+.slidev-layout .dv-muted { color: var(--dv-muted); }
+
+/* Body block shared by the layouts: vertically centred above the footer. */
+.dv-body { align-self: center; display: flex; flex-direction: column; gap: 36px; min-width: 0; }

@@ -1,0 +1,15 @@
+{
+  "name": "slidev-theme-dev-env",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Thème Slidev de la formation : Source Serif 4, Source Sans 3 et Source Code Pro, en clair et en sombre",
+  "keywords": ["slidev-theme", "slidev"],
+  "engines": { "slidev": ">=52.0.0" },
+  "slidev": {
+    "colorSchema": "both",
+    "highlighter": "shiki",
+    "defaults": {
+      "fonts": { "provider": "none" }
+    }
+  }
+}
