@@ -1,6 +1,6 @@
 # GitHub Actions
 
-:::{hint}Objectifs de cette partie
+::: tip Objectifs de cette partie
 - Tour d'horizon des outils d'intégration continue
 - Présentation de GitHub Actions
 :::
@@ -13,13 +13,13 @@ Travis CI jouissait d'une grande notoriété et était le système d'intégratio
 
 Nous parlerons dans la suite uniquement de GitHub Actions, car il offre des fonctionnalités très intéressantes que les autres systèmes n'ont pas. En effet, il permet de créer n'importe quelle action dans GitHub. Par exemple, vous pouvez déclencher une action lors de la création d'une pull request (ce que font les autres outils externes cités précédemment). Mais, il y a mieux : vous pouvez créer une issue si la pull request ne se passe pas bien, vous pouvez vérifier le nom de la pull request, vous pouvez déclencher une action lors de la création d'une issue, ... Bref, vous pouvez définir finement ce que vous voulez faire dans votre dépôt, quand le faire et comment.
 
-:::{note} GitLab CI/CD
+::: info GitLab CI/CD
 Nous aurions pu également parler de GitLab et de son outil d'intégration continue [GitLab CI/CD](https://docs.gitlab.com/ee/ci/). Vous pouvez vraisemblablement faire exactement la même chose que ce qui sera présenté dans ce atelier avec cet outil. Néanmoins, vous devrez reproduire dans le fichier `gitlab-ci.yml` l'ensemble des étapes réalisées par chacune des actions.
 
 Vous trouverez plus d'informations ici: https://docs.gitlab.com/ee/ci/migration/github_actions.html
 :::
 
-:::{note} act
+::: info act
 Vous avez l'outil [act](https://github.com/nektos/act) qui vous permet de tester localement votre processus défini par GitHub Actions. Malheureusement, cet outil ne fonctionne pour le moment que pour réaliser des actions sous linux via une image docker. Mais, il est normalement destiné à fonctionner aussi sur macos et windows.
 :::
 
@@ -55,7 +55,7 @@ Reprenons ces quelques lignes
   - `runs-on` définit sur quel OS le travail va être exécuté. Nous avons choisi ici ubuntu, mais vous en avez d'autres comme nous le verrons dans la suite.
   - `steps` définit les étapes du travail. Il n'y a ici qu'une étape utilisant `run` qui indique une ligne de commande à exécuter dans un shell.
 
-:::{note}
+::: info
 Il ne sera pas nécessaire d'essayer cette action. Elle est juste montrée à titre d'exemple. Nous ferons des actions bien complexes et utiles dans la suite.
 :::
 
@@ -65,9 +65,14 @@ Nous avons montré comment créer une action en écrivant le fichier `yaml`. Sac
 
 Voici comment faire
 
-:::{figure} ./figures/create-github-actions.mp4
+<figure>
+<video controls src="./figures/create-github-actions.mp4"></video>
+<figcaption>
+
 Exemple d'utilisation de l'interface GitHub pour créer une action.
-:::
+
+</figcaption>
+</figure>
 
 ## Où trouver des actions ?
 
@@ -85,12 +90,15 @@ qui va s'occuper de cloner le dépôt sur la machine cible. C'est ce qui fait la
 
 Le [MarketPlace](https://github.com/marketplace?type=actions) est l'endroit où trouver tout type d'actions. Voici par exemple la page de l'action `checkout`
 
-:::{figure} ./figures/checkout.png
-:::
+<figure>
+
+![](./figures/checkout.png)
+
+</figure>
 
 Chaque action a généralement une documentation qui explique comment l'utiliser. Vous avez également un système d'étoiles comme sur GitHub qui vous permet de savoir si cette action est appréciée par la communauté.
 
-:::{note} Besoin d'aide
+::: info Besoin d'aide
 Si vous avez besoin d'aide, le site GitHub qui y est consacré est très bien fait https://docs.github.com/actions.
 
 Mais, nous devrions voir dans la suite assez de cas d'usages pour vous permettre de bien débuter.

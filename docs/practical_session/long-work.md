@@ -1,12 +1,12 @@
 # Travaux longs
 
-:::{hint}Objectifs de cette partie
+::: tip Objectifs de cette partie
 - Savoir comment gérer les tests longs
 - Déclencher des tests à intervalles réguliers
 - Mise en place de l'analyse statique via `clang-tidy`
 :::
 
-:::{note}Notions GitHub Actions abordées
+::: info Notions GitHub Actions abordées
 - Utiliser l'événement cron
 - Mettre des données dans la sortie d'un travail
 - Se servir des sorties d'un autre travail
@@ -20,17 +20,17 @@ Nous proposons la chose suivante
 - les courts tests se font à chaque pull request
 - les longs tests se font toutes les nuits, mais uniquement si la branche principale a été modifiée.
 
-Dans notre exemple, nous voudrions utiliser l'outil [clang-tidy](https://clang.llvm.org/extra/clang-tidy/) pour vérifier la syntaxe du code et valider les noms des fonctions, classes... comme décrit dans [](#l-analyse-statique). Malheureusement, ce test peut prendre un certain temps. Nous allons donc le lancer en dehors de tout événement de pull request ou de push.
+Dans notre exemple, nous voudrions utiliser l'outil [clang-tidy](https://clang.llvm.org/extra/clang-tidy/) pour vérifier la syntaxe du code et valider les noms des fonctions, classes... comme décrit dans [L'analyse statique](../overview/pre-commit.md#l-analyse-statique). Malheureusement, ce test peut prendre un certain temps. Nous allons donc le lancer en dehors de tout événement de pull request ou de push.
 
 Nous allons continuer à approfondir les possibilités de la section `on` qui déclenche les workflows selon des événements définis. Dans GitHub Actions, il est possible d'utiliser un [cron](https://pubs.opengroup.org/onlinepubs/9699919799/utilities/crontab.html#tag_20_25_07) via l'événement [`schedule`](https://docs.github.com/actions/using-workflows/events-that-trigger-workflows#schedule).
 
 Nous ne rentrerons pas ici dans les détails de la construction du cron. Il vous suffit de cliquer sur le lien donné plus haut pour en comprendre le fonctionnement.
 
-:::{attention}
+::: warning
 Sur un dépôt public, GitHub désactive automatiquement un workflow déclenché par `schedule` après 60 jours sans activité dans le dépôt. Le workflow ne tourne alors plus du tout, même sur les pull requests. Vous pouvez le réactiver dans l'onglet `Actions` du dépôt, ou avec la commande `gh workflow enable`.
 :::
 
-:::{note}
+::: info
 N'oubliez pas de retourner dans la branche `main` et de faire
 
 ```bash
@@ -46,7 +46,7 @@ Dans ce workflow, nous voulons
 - ne travailler que sous linux,
 - appliquer `clang-tidy` sur les fichiers C++ du dépôt.
 
-:::{tip} Commande cron
+::: tip Commande cron
 Voici la commande cron qui permet d'exécuter le workflow à 14h23 tous les jours
 
 ```text
@@ -112,7 +112,7 @@ compdb = ">=0.2.0,<0.3"
 
 puis lancez `pixi lock` pour mettre à jour `pixi.lock`. La section `[environments]` ne change pas : l'environnement `lint` existe déjà.
 
-:::{tip}
+::: tip
 Vous pouvez obtenir le même résultat en ligne de commande
 
 ```bash
@@ -149,13 +149,13 @@ Il reste à créer le travail qui se déclenche uniquement si le nombre de commi
           run-clang-tidy -extra-arg=-isystem$CONDA_PREFIX/include
 ```
 
-:::{attention}
+::: warning
 Vous aurez également besoin de mettre à la racine du projet le fichier `.clang-tidy` qui définit la configuration souhaitée. Ce fichier se trouve dans le répertoire `material/5.long-run/required_files/`.
 :::
 
 La partie `Configure` est propre au projet. Il nous faut un certain nombre d'informations que nous pouvons retrouver via CMake et l'option `CMAKE_EXPORT_COMPILE_COMMANDS` pour pouvoir analyser le code source. Malheureusement, cette commande ne donne que les commandes de compilation pour les bibliothèques et les exécutables. Imaginez que vous avez un projet [header only](https://en.wikipedia.org/wiki/Header-only) et le fichier `compile_commands.json` généré par la commande CMake sera vide. C'est pour cette raison que nous utilisons compdb, qui ajoute les fichiers `hpp`.
 
-:::{note}Remarques
+::: info Remarques
 - `run-clang-tidy` fait partie du paquet `clang-tools`. Il permet d'exécuter `clang-tidy` à partir du fichier `compile_commands.json`.
 - Le compilateur gcc de conda-forge trouve tout seul les en-têtes installés dans l'environnement (xtensor, OpenCV...). CMake ne les écrit donc pas dans `compile_commands.json`, et `clang-tidy` ne les trouverait pas. L'option `-extra-arg=-isystem$CONDA_PREFIX/include` les lui indique : `CONDA_PREFIX` est le chemin de l'environnement pixi actif.
 - Nous ne détaillons pas la configuration contenue dans le fichier `.clang-tidy`. Ouvrez-le pour voir les règles activées.
@@ -163,7 +163,7 @@ La partie `Configure` est propre au projet. Il nous faut un certain nombre d'inf
 
 Ajoutez l'ensemble de ces sections et testez votre workflow.
 
-:::{note}
+::: info
 Le premier passage de `clang-tidy` échoue : le code ne respecte pas encore les règles de `.clang-tidy`, par exemple le nom de la fonction `drawPiXel` ou des variables qui pourraient être `const`. C'est le rôle de cet outil. Corrigez les erreurs signalées jusqu'à ce que le travail passe. Une correction se trouve dans `material/5.long-run/solution`.
 :::
 

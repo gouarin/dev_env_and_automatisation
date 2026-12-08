@@ -1,6 +1,4 @@
----
-title: Présentation
----
+# Présentation
 
 Le développement de logiciels open source en simulation numérique prend une part de plus en plus importante dans le processus de recherche. Il permet de valider les méthodes numériques, de développer de nouveaux algorithmes et de permettre à n’importe qui de s’approprier les méthodes et de les enrichir. Ouvrir nos codes de recherche fait également partie de la démarche de science ouverte et il ne s’agit pas de “juste” mettre une archive avec les sources sur une page web.
 
@@ -32,9 +30,7 @@ Pour chaque partie, vous trouverez une correction dans le répertoire `material`
 
 ## Rendu final
 
-Si vous êtes impatient et que vous voulez voir à quoi ressemble un projet prenant en compte l'ensemble de ces notions, vous pouvez aller voir le projet **splinart-cpp** en cliquant sur l'image.
-
-[![Logo du projet splinart-cpp](logo/dark_logo.png)](https://github.com/gouarin/splinart-cpp)
+Si vous êtes impatient et que vous voulez voir à quoi ressemble un projet prenant en compte l'ensemble de ces notions, vous pouvez aller voir le projet [splinart-cpp](https://github.com/gouarin/splinart-cpp).
 
 Si vous avez apprécié le contenu de ce document, n'hésitez pas à mettre une petite étoile !!
 

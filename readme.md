@@ -7,3 +7,22 @@ Lors du processus de développement, de nombreuses tâches sont répétitives et
 Ce répertoire est le contenu d'un atelier proposant de réfléchir à l'ensemble des actions pouvant rendre la vie des différents acteurs (mainteneurs, développeurs, utilisateurs, ...) plus agréable. Nous utiliserons GitHub Actions pour l’automatisation de certaines de ces tâches répétitives.
 
 https://gouarin.github.io/dev_env_and_automatisation/
+
+## Développement
+
+Le site est construit avec [VitePress](https://vitepress.dev) (pages dans `docs/`) et les slides avec [Slidev](https://sli.dev) (un deck par répertoire dans `slides/`). Node.js est fourni par pixi.
+
+```bash
+pixi run dev      # site en local
+pixi run slides   # deck du tour d'horizon en local
+pixi run build    # slides puis site, dans docs/.vitepress/dist
+```
+
+Les fichiers de `material/` sont inclus dans les pages avec `<<< @/../material/<chemin>{langage}`, jamais recopiés : `tests/replay/test_material.py` le vérifie.
+
+## Licence
+
+Ce dépôt combine deux licences selon le type de contenu :
+
+- **Contenu du cours** (`docs/`, `slides/`) : [CC BY-SA 4.0](LICENSE-CONTENT).
+- **Code** (`material/`, scripts, configuration VitePress et Slidev, thème) : [BSD-3-Clause](LICENSE).

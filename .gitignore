@@ -5,3 +5,8 @@ _build
 *.egg-info
 __pycache__
 .pytest_cache
+node_modules
+docs/.vitepress/cache
+docs/.vitepress/dist
+docs/public/slides
+slides/**/dist

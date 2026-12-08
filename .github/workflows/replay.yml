@@ -4,8 +4,8 @@ on:
     pull_request:
         paths:
             - "material/**"
-            - "practical_session/**"
-            - "overview/**"
+            - "docs/**"
+            - "slides/**"
             - "tests/replay/**"
             - "pixi.toml"
             - "pixi.lock"

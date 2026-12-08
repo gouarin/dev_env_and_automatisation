@@ -1,12 +1,12 @@
 # Documentation
 
-:::{hint}Objectifs de cette partie
+::: tip Objectifs de cette partie
 - Mise en place de la documentation
 - Utilisation de Sphinx couplé à Doxygen et Breathe
 - Disponibilité de celle-ci sur GitHub Pages
 :::
 
-:::{note}Notions GitHub Actions abordées
+::: info Notions GitHub Actions abordées
 - Construction d'artifact
 - Connexion avec GitHub Pages
 - Jouer sur les événements de déclenchement
@@ -15,7 +15,7 @@
 
 Nous allons à présent générer la documentation de notre logiciel et la rendre disponible via [GitHub Pages](https://pages.github.com/). Nous utiliserons [Sphinx](https://www.sphinx-doc.org), [breathe](https://breathe.readthedocs.io) et [doxygen](https://www.doxygen.nl/) pour générer la documentation en html. La configuration comporte un certain nombre d'étapes et nous ne souhaitons pas perdre de temps sur ce point. Nous avons néanmoins mis une partie [Mise en place de la documentation](#config-sphinx) à la fin de ce chapitre qui décrit les étapes si vous voulez le refaire plus tard.
 
-:::{note}
+::: info
 N'oubliez pas de retourner dans la branche `main` et de faire
 
 ```bash
@@ -58,7 +58,7 @@ La tâche `doc` appartient à la feature `doc` : elle n'existe que dans l'enviro
 pixi run -e doc doc
 ```
 
-:::{tip} html
+::: tip html
 Vous devriez avoir un dossier `doc/build/html` qui s'est créé. Il vous suffit d'ouvrir dans votre navigateur le fichier `index.html`.
 :::
 
@@ -68,7 +68,7 @@ Nous allons ajouter une action pour la documentation dans le dossier `.github/wo
 
 Écrivez l'action en vous appuyant sur ce que vous avez fait précédemment : seul l'environnement `doc` est nécessaire. Pour le moment, nous souhaitons juste faire ce que nous avons fait en local et mettre le répertoire `doc/build/html` dans une archive : voir l'action [upload-pages-artifact](https://github.com/actions/upload-pages-artifact).
 
-:::{tip} Artifact
+::: tip Artifact
 A la fin de cette étape, vous devriez avoir accès à une archive en allant dans les actions de votre dépôt. Si vous téléchargez cette archive et que vous regardez ce qu'il y a dedans, vous devriez retrouver le contenu du répertoire `doc/build/html`.
 :::
 
@@ -89,7 +89,7 @@ concurrency:
 
 Ceci afin d'éviter que plusieurs actions essaient de générer le site en même temps pour une même branche. `github.ref` désigne la branche (ou la pull request) qui a déclenché le workflow : chaque pull request a son propre groupe, et une pull request n'annule jamais le travail d'une autre ni le déploiement de la branche principale.
 
-:::{note} Pour plus d'information
+::: info Pour plus d'information
 [Using concurrency](https://docs.github.com/en/actions/using-jobs/using-concurrency)
 :::
 
@@ -112,7 +112,7 @@ Vous pouvez à présent utiliser l'artifact créé précédemment pour GitHub Pa
           uses: actions/deploy-pages@v5
 ```
 
-:::{note}Plusieurs remarques sur cette étape
+::: info Plusieurs remarques sur cette étape
 
 - Il n'est pas nécessaire de la faire si la construction de la documentation échoue : `needs: build`. Il faut le modifier en fonction du nom que vous avez mis pour le travail précédent.
 - Pour déployer le site sur GitHub Pages, il faut des permissions et notamment le droit d'écriture :
@@ -127,7 +127,7 @@ Vous pouvez à présent utiliser l'artifact créé précédemment pour GitHub Pa
 
 À la fin du processus, vous devriez être en mesure de voir la documentation à l'adresse suivante `https://votre_login.github.io/nom_projet` ou `https://votre_organisation.github.io/nom_projet`.
 
-:::{attention}
+::: warning
 Il y a plusieurs choses qui ne vont pas dans ce que nous venons de faire.
 1. Est-ce que nous souhaitons que ce processus se déclenche uniquement au moment de la pull request ?
 2. Est-ce que nous voulons que cette action soit réalisée également sur les fork ?
@@ -218,8 +218,7 @@ Modifiez le workflow `doc.yml` pour que
 
 Vérifiez que tout fonctionne bien, puis faites un `Squash and merge`.
 
-(config-sphinx)=
-## Mise en place de la documentation
+## Mise en place de la documentation {#config-sphinx}
 
 Nous expliquons ici comment initialiser le répertoire documentation en utilisant les outils cités au début de ce chapitre : Sphinx, Breathe et Doxygen. Les deux derniers sont utilisés pour pouvoir mettre la documentation C++ des fonctions, classes... dans Sphinx.
 
@@ -272,7 +271,7 @@ extensions = ['breathe', 'myst_parser']
 breathe_projects = { 'splinart': '../xml' }
 ```
 
-:::{note}
+::: info
 Nous avons aussi ajouté l'extension [myst-parser](https://myst-parser.readthedocs.io) qui permet d'avoir un langage markdown enrichi. Si vous voulez des extensions particulières, il faut les ajouter dans la configuration de Sphinx. Nous avons ajouté la liste suivante
 
 ```python
@@ -302,11 +301,9 @@ html_theme = 'pydata_sphinx_theme'
 
 Enfin, il faut modifier le fichier `Makefile` qui se trouve dans le répertoire `doc` pour que Doxygen soit déclenché à chaque fois que vous lancez la génération de la documentation. Voici le `Makefile` complet
 
-```{literalinclude} ../material/4.documentation/required_files/doc/Makefile
-:language: makefile
-```
+<<< @/../material/4.documentation/required_files/doc/Makefile{makefile}
 
-:::{attention}
+::: warning
 Si vous êtes sous Windows, c'est le fichier `make.bat` qu'il faut modifier.
 :::
 

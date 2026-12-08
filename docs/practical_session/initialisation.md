@@ -1,6 +1,6 @@
 # Mise en place de la session pratique
 
-:::{hint}Objectifs de cette partie
+::: tip Objectifs de cette partie
 - Présenter le projet
 - Créer l'environnement de développement avec pixi
 :::
@@ -9,7 +9,7 @@ Dans le premier chapitre, nous avons fait le tour des outils à mettre en place 
 
 Pour la suite, nous supposerons que
 
-- vous avez installé pixi sur votre machine. Si ce n'est pas le cas, veuillez vous rendre à la section décrivant [](#pixi).
+- vous avez installé pixi sur votre machine. Si ce n'est pas le cas, veuillez vous rendre à la section décrivant [pixi](../overview/environment.md#pixi).
 - vous avez cloné le répertoire https://github.com/gouarin/dev_env_and_automatisation comprenant ce document, mais aussi le matériel pour la session pratique.
 
 Nous allons à présent décrire l'ensemble des étapes nécessaires pour vous simplifier la vie et celle de vos utilisateurs et contributeurs.
@@ -18,15 +18,21 @@ Nous allons à présent décrire l'ensemble des étapes nécessaires pour vous s
 
 Nous allons nous appuyer sur un code C++ déjà écrit et prêt à l'emploi qui fait du [generative art](https://en.wikipedia.org/wiki/Generative_art) à partir de l'équation d'un cercle et de splines. Ce programme affiche des rendus de ce type
 
-:::{figure} ./figures/splinart.png
-:::
+<figure>
+
+![](./figures/splinart.png)
+
+</figure>
 
 L'idée vient du site [inconvergent](https://inconvergent.net/generative/sand-spline/).
 
 Dans ce projet, l'arborescence est la suivante
 
-:::{figure} ./figures/splinart-tree.png
-:::
+<figure>
+
+![](./figures/splinart-tree.png)
+
+</figure>
 
 - Les répertoires `include` et `src` contiennent les sources de l'application.
 - Le répertoire `examples` donne un exemple très simple d'utilisation.
@@ -57,15 +63,15 @@ Puis ajoutez l'ensemble des fichiers et faites votre premier commit.
 
 Vous allez à présent créer un dépôt sur votre compte GitHub. Nous vous proposons de l'appeler `splinart-cpp`. Une fois que c'est fait, il ne vous reste plus qu'à ajouter le dépôt distant dans votre répertoire en suivant les instructions proposées par GitHub.
 
-:::{note}
+::: info
 Si vous ne savez pas comment faire : [création d'un dépôt](https://docs.github.com/repositories/creating-and-managing-repositories/creating-a-new-repository).
 :::
 
-Vous devrez ensuite configurer votre dépôt GitHub comme indiqué dans [Configurer son dépôt GitHub](depot).
+Vous devrez ensuite configurer votre dépôt GitHub comme indiqué dans [Configurer son dépôt GitHub](../overview/depot.md).
 
 ## Environnement de développement
 
-Vous allez maintenant décrire avec pixi tout ce qu'il faut pour compiler, lancer et tester `splinart-cpp`. Si vous avez besoin d'un rappel sur les commandes, relisez la section [](#pixi).
+Vous allez maintenant décrire avec pixi tout ce qu'il faut pour compiler, lancer et tester `splinart-cpp`. Si vous avez besoin d'un rappel sur les commandes, relisez la section [pixi](../overview/environment.md#pixi).
 
 Dans le répertoire du projet, initialisez pixi
 
@@ -95,7 +101,7 @@ Il reste à définir les tâches dans la section `[tasks]` de `pixi.toml`. Elles
 - `configure_test` et `build_test` font la même chose avec l'option `-DBUILD_TESTS=ON` ;
 - `test` compile les tests puis lance `.build/tests/test_splinart`.
 
-:::{tip}
+::: tip
 Une tâche peut dépendre d'autres tâches grâce à `depends-on`. Par exemple
 
 ```toml
@@ -125,12 +131,12 @@ En plus des tests unitaires, le test `image.same_as_reference` dessine une image
 
 Quand tout fonctionne, ajoutez `pixi.toml` et `pixi.lock` dans un commit et poussez-le sur votre dépôt.
 
-:::{note}
+::: info
 Une correction de cette étape se trouve dans le répertoire `material/1.pixi/solution`. Si vous êtes bloqué, vous pouvez copier ses deux fichiers dans votre projet.
 :::
 
 Vous êtes prêt pour la suite !
 
-:::{important}
+::: warning Important
 La correction de chacune des étapes peut se retrouver dans le répertoire `material`.
 :::

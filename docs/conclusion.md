@@ -16,6 +16,13 @@ Nous n'avons pas passé de temps sur l'écriture du `readme` ainsi que les fichi
 
 Mais, sachez que tous ces éléments ainsi que ceux trouvés dans l'atelier sont tous dans un répertoire qui montre le projet dans son état final
 
-:::{figure} ./practical_session/figures/final.png
+<figure>
+
+![](./practical_session/figures/final.png)
+
+<figcaption>
+
 https://github.com/gouarin/splinart-cpp
-:::
+
+</figcaption>
+</figure>

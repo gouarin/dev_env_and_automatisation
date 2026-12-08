@@ -1,11 +1,11 @@
 # Première action GitHub
 
-:::{hint}Objectifs de cette partie
+::: tip Objectifs de cette partie
 - Mettre en place l'intégration continue
 - Réaliser des tests unitaires du projet sur différents OS
 :::
 
-:::{note}Notions GitHub Actions abordées
+::: info Notions GitHub Actions abordées
 - Où mettre les actions ?
 - Fonctionnement d'un workflow
 - Mise en place d'une matrice
@@ -96,7 +96,7 @@ La matrice est décrite dans la partie `strategy` grâce au mot clé `matrix`. L
 - {os: ubuntu-latest, py-version: 3.12}
 - {os: macos-latest, py-version: 3.12}
 
-:::{note} Python 3.10
+::: info Python 3.10
 Il est nécessaire de mettre 3.10 entre guillemets, car sinon l'intégration continue enlève le 0 et cherche la version Python 3.1.
 :::
 
