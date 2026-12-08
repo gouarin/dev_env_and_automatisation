@@ -120,13 +120,14 @@ on: workflow_dispatch
 ```
 :::
 
-Cette action se joue en deux temps.
+Cette action se joue en trois temps.
 - La première fois que vous la déclenchez, elle ouvre une pull request avec la version qui sera créée et le `CHANGELOG.md`.
+- Vous relisez puis fusionnez cette pull request.
 - La deuxième fois que vous la déclenchez, elle crée la nouvelle version dans les `Release` de votre dépôt GitHub.
 
 :::: warning Utilisation d'un token
 
-Il est nécessaire de mettre un `token` pour qu'à la fin de la deuxième étape, une action de type `release` soit déclenchée. Les événements créés avec le token fourni par défaut à GitHub Actions (`GITHUB_TOKEN`) ne déclenchent pas d'autres workflows : GitHub évite ainsi les déclenchements en cascade. Il vous faut donc un [personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) de type *fine-grained*, limité à votre dépôt.
+Il est nécessaire de mettre un `token` pour que le second déclenchement de release-please, celui qui crée la release, déclenche aussi une action de type `release`. Les événements créés avec le token fourni par défaut à GitHub Actions (`GITHUB_TOKEN`) ne déclenchent pas d'autres workflows : GitHub évite ainsi les déclenchements en cascade. Il vous faut donc un [personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) de type *fine-grained*, limité à votre dépôt.
 
 Allez dans la configuration de votre compte `Settings->Developer settings->Personal access tokens->Fine-grained tokens` et cliquez sur `Generate new token`. Puis
 
@@ -151,9 +152,11 @@ La création de la pull request nécessite que GitHub Actions ait des droits sur
 
 Créez l'action associée et ajoutez les fichiers de configuration à votre dépôt. Vous pouvez fusionner à la branche principale.
 
-D'ici, vous devriez avoir deux commits depuis la dernière version et ceux-ci devraient suivre la nomenclature des commits conventionnels. Vous pouvez donc tester la création d'une nouvelle version !
+D'ici, vous devriez avoir deux commits depuis la dernière version et ceux-ci devraient suivre la nomenclature des commits conventionnels. Cela ne garantit cependant pas que release-please ouvrira une pull request de version : avec la configuration utilisée ici, des commits uniquement de type `chore`, `ci` ou `docs` ne suffisent pas.
 
-Vous pouvez également tester en faisant des pull request qui mixent des `fix` et des `feat` et voir le comportement.
+Avant le premier test, créez donc une petite pull request dont le titre de squash commence par `fix:` ou `feat:`, puis fusionnez-la. Une correction du readme avec le titre `fix: correct the readme` fait l'affaire. Sans commit de ce type depuis `v0.0.1`, release-please indique qu'il n'y a aucun commit destiné aux utilisateurs et ne fait rien.
+
+Vous pouvez maintenant tester la création d'une nouvelle version : lancez release-please une première fois, fusionnez la pull request de version, puis lancez-le une seconde fois. Vous pouvez également refaire ce test avec des pull requests qui mixent des `fix` et des `feat` pour observer les montées de version.
 
 ## Packaging conda
 
@@ -306,7 +309,9 @@ Plusieurs remarques
 
 Si la pull request arrive à construire le paquet conda, vous pouvez fusionner cette branche dans la branche principale.
 
-Testez cette action en créant au préalable une nouvelle version : c'est-à-dire en exécutant deux fois l'action `release-please` (une fois pour créer une pull request avec le changelog et la montée de version et une deuxième fois pour créer le tag et l'archive).
+Testez cette action en créant au préalable une nouvelle version. Il faut pour cela au moins un commit `fix` ou `feat` depuis la dernière release : le commit de la pull request qui ajoute le packaging suffit si son titre de squash commence par l'un de ces deux types. Si ce sont uniquement des commits `ci`, `docs` ou `chore`, fusionnez d'abord une petite pull request `fix:`, par exemple une correction du readme.
+
+Exécutez ensuite deux fois l'action `release-please` : une première fois pour créer la pull request avec le changelog et la montée de version, puis une seconde fois après avoir fusionné cette pull request pour créer le tag, l'archive et la release qui déclenchera `conda.yml`.
 
 ::: warning Important
 La correction de cette partie se trouve dans le répertoire `material/6.packaging/solution`. Vous y trouverez notamment les workflows qui vérifient le titre des pull requests (`check-pr-title.yml`), créent les versions (`release-please.yml`) et publient le paquet conda (`conda.yml`).
