@@ -204,17 +204,21 @@ Si tout s'est bien passé, le paquet se trouve dans le répertoire `output`, dan
 Si vous reconstruisez la même version après avoir modifié la recette, supprimez d'abord le répertoire `output`. Sinon, l'index du répertoire peut garder l'empreinte de l'ancien paquet et pixi refusera de l'installer.
 :::
 
-Nous allons essayer d'installer ce paquet avec pixi. Le répertoire `output` est un `channel` conda local. Créez un projet de test en dehors de votre dépôt, ajoutez-lui ce `channel` en premier, puis installez le paquet
+Nous allons essayer d'installer ce paquet avec pixi. Le répertoire `output` est un `channel` conda local. Créez un projet de test en dehors de votre dépôt, ajoutez-lui ce `channel` après `conda-forge`, puis installez le paquet
 
 ```bash
 pixi init test-splinart
 cd test-splinart
-pixi workspace channel add --prepend file:///chemin/vers/splinart-cpp/output
+pixi workspace channel add file:///chemin/vers/splinart-cpp/output
 pixi add splinart-cpp
 pixi run splinart-cpp
 ```
 
 Une fenêtre doit s'ouvrir avec un cercle.
+
+:::{note}
+Gardez `conda-forge` en premier. pixi applique une priorité stricte entre les `channels` : un paquet présent dans le premier `channel` n'est jamais cherché dans les suivants. Si votre `channel` passe en premier et contient une vieille version d'une dépendance (par exemple `pugixml`), pixi ne prendra pas celle de `conda-forge` et l'installation échouera. `splinart-cpp` n'étant pas sur `conda-forge`, il sera bien pris dans votre `channel`.
+:::
 
 ### Anaconda
 
@@ -251,7 +255,7 @@ Si tout s'est bien passé, vous devriez voir votre paquet sur votre compte anaco
 
 ```bash
 pixi workspace channel remove file:///chemin/vers/splinart-cpp/output
-pixi workspace channel add --prepend votre_compte
+pixi workspace channel add votre_compte
 pixi add splinart-cpp
 ```
 

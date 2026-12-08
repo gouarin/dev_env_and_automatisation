@@ -147,6 +147,6 @@ def test_step6_package(project: Path, tmp_path: Path) -> None:
     # Install it in a new workspace, as the packaging chapter does.
     run(["pixi", "init", "test-splinart"], tmp_path)
     user = tmp_path / "test-splinart"
-    run(["pixi", "workspace", "channel", "add", "--prepend", (project / "output").as_uri()], user)
+    run(["pixi", "workspace", "channel", "add", (project / "output").as_uri()], user)
     run(["pixi", "add", "splinart-cpp"], user)
     run(["pixi", "run", "splinart-cpp", "--help"], user)
