@@ -72,7 +72,7 @@ permissions:
 
 Nous utiliserons l'action [semantic-pull-request](https://github.com/marketplace/actions/semantic-pull-request) pour la validation.
 
-Créez l'action associée, testez et fusionnez dans la branche principale.
+Créez l'action associée dans un fichier `.github/workflows/check-pr-title.yml`, testez-la en changeant le titre de votre pull request, puis fusionnez dans la branche principale.
 
 ## Création automatique d'une nouvelle version
 
@@ -313,5 +313,5 @@ Si la pull request arrive à construire le paquet conda, vous pouvez fusionner c
 Testez cette action en créant au préalable une nouvelle version : c'est-à-dire en exécutant deux fois l'action `release-please` (une fois pour créer une pull request avec le changelog et la montée de version et une deuxième fois pour créer le tag et l'archive).
 
 :::{important}
-La correction de cette partie, et de tout l'atelier, se trouve dans le dépôt [splinart-cpp](https://github.com/gouarin/splinart-cpp). Vous y trouverez notamment les workflows qui vérifient le titre des pull requests (`check-pr-title.yml`), créent les versions (`release-please.yml`) et publient le paquet conda (`publish.yml`).
+La correction de cette partie se trouve dans le répertoire `material/6.packaging/solution`. Vous y trouverez notamment les workflows qui vérifient le titre des pull requests (`check-pr-title.yml`), créent les versions (`release-please.yml`) et publient le paquet conda (`conda.yml`).
 :::

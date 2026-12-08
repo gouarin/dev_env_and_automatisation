@@ -134,9 +134,7 @@ def test_step5_solution(project: Path) -> None:
 
 def test_step6_package(project: Path, tmp_path: Path) -> None:
     """The recipe of step 6 builds a package that installs and runs."""
-    overlay(step_dir("5.long-run/solution"), project)
-    overlay(step_dir("6.packaging/required_files"), project)
-    (project / "version.txt").write_text("0.0.1\n")
+    overlay(step_dir("6.packaging/solution"), project)
 
     run(
         ["pixi", "exec", "rattler-build", "build", "--recipe", "recipe", "--output-dir", "output"],
