@@ -14,9 +14,9 @@ Travis CI jouissait d'une grande notoriété et était le système d'intégratio
 Nous parlerons dans la suite uniquement de GitHub Actions, car il offre des fonctionnalités très intéressantes que les autres systèmes n'ont pas. En effet, il permet de créer n'importe quelle action dans GitHub. Par exemple, vous pouvez déclencher une action lors de la création d'une pull request (ce que font les autres outils externes cités précédemment). Mais, il y a mieux : vous pouvez créer une issue si la pull request ne se passe pas bien, vous pouvez vérifier le nom de la pull request, vous pouvez déclencher une action lors de la création d'une issue, ... Bref, vous pouvez définir finement ce que vous voulez faire dans votre dépôt, quand le faire et comment.
 
 ::: info GitLab CI/CD
-Nous aurions pu également parler de GitLab et de son outil d'intégration continue [GitLab CI/CD](https://docs.gitlab.com/ee/ci/). Vous pouvez vraisemblablement faire exactement la même chose que ce qui sera présenté dans ce atelier avec cet outil. Néanmoins, vous devrez reproduire dans le fichier `gitlab-ci.yml` l'ensemble des étapes réalisées par chacune des actions.
+Nous aurions pu également parler de GitLab et de son outil d'intégration continue [GitLab CI/CD](https://docs.gitlab.com/ci/). Vous pouvez faire la même chose que ce qui est présenté dans cet atelier. Le [CI/CD Catalog](https://docs.gitlab.com/ci/components/) joue en partie le rôle du Marketplace : on y trouve des composants réutilisables, mais ils ajoutent des jobs entiers au pipeline, pas des étapes à l'intérieur d'un job. Les [GitLab Functions](https://docs.gitlab.com/ci/functions/), plus proches des actions, sont encore expérimentales.
 
-Vous trouverez plus d'informations ici: https://docs.gitlab.com/ee/ci/migration/github_actions.html
+Pour passer d'un outil à l'autre : [Migrating from GitHub Actions](https://docs.gitlab.com/ci/migration/github_actions/).
 :::
 
 ::: info act
