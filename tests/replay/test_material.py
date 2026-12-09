@@ -3,10 +3,20 @@
 import re
 
 import pytest
+import yaml
 
 from conftest import COURSE, MATERIAL, run, step_dir, tree_files
 
-WORKFLOWS = sorted(MATERIAL.glob("**/.github/**/*")) + sorted((COURSE / ".github").glob("**/*"))
+GITHUB_FILES = [
+    path for path in sorted(MATERIAL.glob("**/.github/**/*")) + sorted((COURSE / ".github").glob("**/*")) if path.is_file()
+]
+# Files GitHub reads in .github/ besides the workflows: issue forms, their chooser, the pull request template
+COMMUNITY = re.compile(r"\.github/(ISSUE_TEMPLATE/[\w.-]+\.(yml|yaml|md)|pull_request_template\.md)$", re.IGNORECASE)
+WORKFLOWS = [path for path in GITHUB_FILES if not COMMUNITY.search(path.as_posix())]
+ISSUE_FORMS = [path for path in GITHUB_FILES if path.parent.name == "ISSUE_TEMPLATE" and path.name != "config.yml"]
+# The labels of a new GitHub repository: an issue form cannot add a label that does not exist
+DEFAULT_LABELS = {"bug", "documentation", "duplicate", "enhancement", "good first issue", "help wanted", "invalid", "question", "wontfix"}
+FORM_TYPES = {"markdown", "textarea", "input", "dropdown", "checkboxes", "upload"}
 
 
 @pytest.mark.parametrize("step", ["3.pre-commit", "4.documentation", "5.long-run", "6.packaging"])
@@ -25,15 +35,61 @@ def test_material_workflows_location() -> None:
     misplaced = [
         path.relative_to(COURSE).as_posix()
         for path in WORKFLOWS
-        if path.is_file() and (path.parent.name != "workflows" or path.suffix not in {".yml", ".yaml"})
+        if path.parent.name != "workflows" or path.suffix not in {".yml", ".yaml"}
     ]
     assert not misplaced, f"not in .github/workflows/: {misplaced}"
 
 
 def test_material_actionlint() -> None:
     """actionlint, with shellcheck on the `run` scripts, accepts every workflow."""
-    files = [str(path) for path in WORKFLOWS if path.is_file()]
+    files = [str(path) for path in WORKFLOWS]
     run(["actionlint", "-no-color", *files], COURSE, course_env=True)
+
+
+@pytest.mark.parametrize("form", ISSUE_FORMS, ids=lambda path: path.relative_to(MATERIAL).as_posix())
+def test_material_issue_form(form) -> None:
+    """GitHub ignores an issue form it cannot read, without telling why: check the rules of its form schema."""
+    data = yaml.safe_load(form.read_text())
+    assert {"name", "description", "body"} <= data.keys(), "an issue form needs `name`, `description` and `body`"
+    labels = data.get("labels", [])
+    labels = [label.strip() for label in labels.split(",")] if isinstance(labels, str) else labels
+    unknown = [label for label in labels if label not in DEFAULT_LABELS]
+    assert not unknown, f"labels missing from a new repository, GitHub would not add them: {unknown}"
+    ids = []
+    for element in data["body"]:
+        assert element["type"] in FORM_TYPES, f"unknown element type {element['type']!r}"
+        if element["type"] == "markdown":
+            assert element["attributes"].get("value"), "a markdown element needs `attributes.value`"
+            continue
+        assert element["attributes"].get("label"), f"element {element.get('id')!r} needs `attributes.label`"
+        if "id" in element:
+            assert re.fullmatch(r"[\w-]+", element["id"]), f"id {element['id']!r}: letters, digits, `-` and `_` only"
+            ids.append(element["id"])
+        if element["type"] == "dropdown":
+            options = element["attributes"]["options"]
+            assert options and len(set(options)) == len(options), f"dropdown {element.get('id')!r}: options must be distinct"
+    assert len(set(ids)) == len(ids), f"ids must be unique: {ids}"
+
+
+def test_material_issue_chooser() -> None:
+    """`config.yml` only accepts `blank_issues_enabled` and `contact_links` with a name, a url and an about."""
+    configs = [path for path in GITHUB_FILES if path.parent.name == "ISSUE_TEMPLATE" and path.name == "config.yml"]
+    assert configs, "no .github/ISSUE_TEMPLATE/config.yml in material/"
+    for path in configs:
+        data = yaml.safe_load(path.read_text())
+        assert data.keys() <= {"blank_issues_enabled", "contact_links"}, f"{path}: unknown keys {data.keys()}"
+        for link in data.get("contact_links", []):
+            assert link.keys() == {"name", "url", "about"}, f"{path}: a contact link needs exactly name, url and about"
+
+
+def test_material_readme_badges() -> None:
+    """A workflow badge of the readme points to a workflow of the same solution: a renamed file gives a broken badge."""
+    readme = (step_dir("7.readme-templates/solution") / "readme.md").read_text()
+    badges = re.findall(r"actions/workflows/([\w.-]+)/badge\.svg", readme)
+    assert badges, "the readme of step 7 has no workflow badge"
+    workflows = step_dir("7.readme-templates/solution") / ".github" / "workflows"
+    missing = [name for name in badges if not (workflows / name).is_file()]
+    assert not missing, f"badges of workflows that do not exist: {missing}"
 
 
 def test_material_not_copied_in_chapters() -> None:

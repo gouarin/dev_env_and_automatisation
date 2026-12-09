@@ -13,7 +13,7 @@
 - Utiliser des mots de passe ou token
 :::
 
-Nous voici dans la dernière partie de cet atelier. Nous souhaitons à présent pouvoir déclencher un événement à la main qui
+Nous voici dans la dernière partie de cet atelier (un [chapitre bonus](readme-templates.md) sur le readme et les templates GitHub vous attend ensuite si vous avez du temps). Nous souhaitons à présent pouvoir déclencher un événement à la main qui
 
 - crée un `CHANGELOG` à partir des commits réalisés depuis la dernière version,
 - met à jour la version,

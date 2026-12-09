@@ -12,7 +12,7 @@ https://github.com/gouarin/dev_env_and_automatisation/issues
 
 Si vous avez apprécié le contenu de ce document, n'hésitez pas à mettre une petite étoile !!
 
-Nous n'avons pas passé de temps sur l'écriture du `readme` ainsi que les fichiers comme `CONTRIBUTING.md` ou `CODE_OF_CONDUCT.md`. Nous n'avons pas non plus mis une partie sur la création de templates pour les issues et les pull request. Si vous pensez que c'est utile, faites le savoir.
+Le readme et les templates d'issues et de pull requests font l'objet d'un [chapitre bonus](practical_session/readme-templates.md), à faire en fin d'atelier si vous avez du temps, ou sur votre projet. Nous n'avons en revanche pas passé de temps sur les fichiers comme `CONTRIBUTING.md` ou `CODE_OF_CONDUCT.md`. Si vous pensez que c'est utile, faites-le savoir.
 
 Mais, sachez que tous ces éléments ainsi que ceux trouvés dans l'atelier sont tous dans un répertoire qui montre le projet dans son état final
 

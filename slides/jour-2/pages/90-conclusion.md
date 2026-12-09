@@ -37,7 +37,8 @@ Montrer gouarin/splinart-cpp, qui contient aussi les fichiers de communication.
 - GitLab CI/CD.
 - PyPI et la publication sur conda-forge.
 - La couverture de code.
-- L'écriture du readme, de `CONTRIBUTING.md` et des templates.
+- `CONTRIBUTING.md` et le code de conduite.
+- Le readme et les templates : [chapitre bonus](https://gouarin.github.io/dev_env_and_automatisation/practical_session/readme-templates).
 
 ---
 
