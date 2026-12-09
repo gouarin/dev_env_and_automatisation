@@ -15,17 +15,22 @@
 
 Nous allons à présent générer la documentation de notre logiciel et la rendre disponible via [GitHub Pages](https://pages.github.com/). Nous utiliserons [Sphinx](https://www.sphinx-doc.org), [breathe](https://breathe.readthedocs.io) et [doxygen](https://www.doxygen.nl/) pour générer la documentation en html. La configuration comporte un certain nombre d'étapes et nous ne souhaitons pas perdre de temps sur ce point. Nous avons néanmoins mis une partie [Mise en place de la documentation](#config-sphinx) à la fin de ce chapitre qui décrit les étapes si vous voulez le refaire plus tard.
 
-::: info
-N'oubliez pas de retourner dans la branche `main` et de faire
+::: info Avant de commencer
+La pull request du chapitre précédent doit être fusionnée. Depuis la racine de votre dépôt, qui reste sur `main`, supprimez le worktree précédent, mettez `main` à jour et créez celui de ce chapitre (voir l'[aide-mémoire](cheat-sheet.md#travailler-dans-un-worktree))
 
 ```bash
+git worktree remove worktree/add-pre-commit
+git branch -D add-pre-commit
 git pull
+git worktree add -b add-doc worktree/add-doc
+cd worktree/add-doc
+pixi run -e lint pre-commit install
 ```
+
+La dernière commande réinstalle les hooks pre-commit : ils pointent vers l'environnement pixi du worktree qui les a installés, et ce worktree vient d'être supprimé.
 :::
 
-Nous avons donc mis dans le répertoire `4.documentation/required_files` un répertoire `doc` qui contient la configuration et les fichiers markdown constituant la documentation. Il vous suffit de le copier dans votre répertoire.
-
-Créez une nouvelle branche.
+Nous avons donc mis dans le répertoire `4.documentation/required_files` un répertoire `doc` qui contient la configuration et les fichiers markdown constituant la documentation. Il vous suffit de le copier dans votre worktree.
 
 ## Test local
 

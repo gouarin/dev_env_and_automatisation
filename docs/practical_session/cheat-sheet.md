@@ -51,18 +51,20 @@ echo "worktree/" >> .git/info/exclude
 
 ### Créer le worktree
 
-Depuis la racine du dépôt, partez de la dernière version de `main` sur GitHub
+Depuis la racine du dépôt, qui reste sur `main`, mettez `main` à jour puis créez le worktree
 
 ```bash
-git fetch origin
-git worktree add -b add-pre-commit worktree/add-pre-commit origin/main
+git pull
+git worktree add -b add-pre-commit worktree/add-pre-commit
 cd worktree/add-pre-commit
 ```
 
-La commande crée la branche `add-pre-commit` et la place dans le répertoire `worktree/add-pre-commit`. `git worktree list` affiche les worktrees ouverts.
+La commande crée la branche `add-pre-commit` à partir de `main` et la place dans le répertoire `worktree/add-pre-commit`. `git worktree list` affiche les worktrees ouverts.
 
 ::: info
-Chaque worktree a son propre environnement pixi (`.pixi/`) et son propre répertoire de compilation (`.build/`). La première commande `pixi run` du worktree réinstalle l'environnement ; les paquets déjà téléchargés viennent du cache, c'est donc rapide. Les hooks pre-commit, eux, sont partagés : `pre-commit install` n'est à faire qu'une fois par dépôt.
+Chaque worktree a son propre environnement pixi (`.pixi/`) et son propre répertoire de compilation (`.build/`). La première commande `pixi run` du worktree réinstalle l'environnement ; les paquets déjà téléchargés viennent du cache, c'est donc rapide.
+
+Les hooks pre-commit sont communs à tous les worktrees, mais ils appellent pre-commit dans l'environnement pixi du worktree où ils ont été installés. Une fois l'environnement `lint` en place, relancez `pixi run -e lint pre-commit install` dans chaque nouveau worktree : sinon, après la suppression de l'ancien, `git commit` échoue avec `` `pre-commit` not found ``.
 :::
 
 ### Travailler et pousser
@@ -80,26 +82,19 @@ GitHub affiche alors un lien pour ouvrir la pull request. Les commits suivants d
 
 ### Effacer le worktree après la fusion
 
-Une fois la pull request fusionnée, revenez à la racine du dépôt, supprimez le worktree puis la branche locale
+Une fois la pull request fusionnée, revenez à la racine du dépôt, supprimez le worktree et la branche locale, puis mettez `main` à jour
 
 ```bash
 cd ../..
 git worktree remove worktree/add-pre-commit
 git branch -D add-pre-commit
-```
-
-`git worktree remove` refuse de supprimer un worktree qui contient des modifications non commitées. Il faut `-D` (et non `-d`) pour supprimer la branche : avec un *squash merge*, ses commits ne sont pas dans `main`, git la croit donc non fusionnée.
-
-### Mettre à jour `main`
-
-Toujours à la racine du dépôt, qui est restée sur `main`
-
-```bash
 git pull
 git fetch --prune
 ```
 
-`git pull` récupère le commit de la pull request fusionnée. `git fetch --prune` oublie la branche distante si elle a été supprimée sur GitHub. Le prochain worktree partira de cette version à jour.
+- `git worktree remove` refuse de supprimer un worktree qui contient des modifications non commitées.
+- Il faut `-D` (et non `-d`) pour supprimer la branche : avec un *squash merge*, ses commits ne sont pas dans `main`, git la croit donc non fusionnée.
+- `git pull` récupère le commit de la pull request fusionnée, et `git fetch --prune` oublie la branche distante supprimée par GitHub.
 
 ::: warning
 Une branche ne peut être ouverte que dans un seul worktree à la fois. Ne travaillez pas dans le répertoire principal : il sert seulement à suivre `main` et à créer les worktrees.

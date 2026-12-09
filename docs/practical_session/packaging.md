@@ -20,12 +20,21 @@ Nous voici dans la dernière partie de cet atelier. Nous souhaitons à présent 
 - crée une archive de cette nouvelle version,
 - lance la construction d'un paquet `conda` et dépose celui-ci dans votre `channel`.
 
-::: info
-N'oubliez pas de retourner dans la branche `main` et de faire
+::: info Avant de commencer
+La pull request du chapitre précédent doit être fusionnée. Depuis la racine de votre dépôt, qui reste sur `main`, supprimez le worktree précédent, mettez `main` à jour et créez celui de ce chapitre (voir l'[aide-mémoire](cheat-sheet.md#travailler-dans-un-worktree))
 
 ```bash
+git worktree remove worktree/long-run
+git branch -D long-run
 git pull
+git worktree add -b check-pr-title worktree/check-pr-title
+cd worktree/check-pr-title
+pixi run -e lint pre-commit install
 ```
+
+La dernière commande réinstalle les hooks pre-commit : ils pointent vers l'environnement pixi du worktree qui les a installés, et ce worktree vient d'être supprimé.
+
+Ce chapitre comporte plusieurs pull requests : la vérification du titre, release-please, une petite correction `fix:` et le paquet conda. Créez un worktree pour chacune, de la même façon.
 :::
 
 Jusqu'à présent, nous n'avons pas fait attention si le nom de la pull request satisfaisait aux critères du [commit conventionnel](../overview/depot.md#conventional-commits). Hors, cela devient ici indispensable pour que le `CHANGELOG` soit généré correctement et automatiquement. Nous allons donc commencer par mettre une action en place qui vérifie que le titre de la pull request suit la nomenclature du commit conventionnel.

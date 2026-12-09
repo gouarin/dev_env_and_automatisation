@@ -20,17 +20,17 @@ Voyons voir si pre-commit peut nous aider.
 
 Nous décidons donc de mettre en place pre-commit pour que le code soit formaté toujours de la même manière.
 
-::: info
-N'oubliez pas de retourner dans la branche `main` et de faire
+::: info Avant de commencer
+La pull request du chapitre précédent doit être fusionnée. Depuis la racine de votre dépôt, qui reste sur `main`, supprimez le worktree précédent, mettez `main` à jour et créez celui de ce chapitre (voir l'[aide-mémoire](cheat-sheet.md#travailler-dans-un-worktree))
 
 ```bash
+git worktree remove worktree/first-action
+git branch -D first-action
 git pull
+git worktree add -b add-pre-commit worktree/add-pre-commit
+cd worktree/add-pre-commit
 ```
-
-pour récupérer les derniers changements.
 :::
-
-Nous allons créer à présent une nouvelle branche `add-pre-commit`.
 
 ### Un environnement pour l'analyse du code
 
@@ -84,6 +84,8 @@ Exécutez l'initialisation des **hooks** à l'aide de la ligne de commande
 ```bash
 pixi run -e lint pre-commit install
 ```
+
+Les hooks sont communs à tous les worktrees du dépôt, mais ils appellent pre-commit dans l'environnement pixi du worktree où vous les avez installés. Quand ce worktree est supprimé, `git commit` échoue avec le message `` `pre-commit` not found ``. Relancez donc cette commande dans chaque nouveau worktree : les chapitres suivants le font dès leur création.
 
 Exécutez maintenant les vérifications sur l'ensemble des répertoires et regardez les résultats
 

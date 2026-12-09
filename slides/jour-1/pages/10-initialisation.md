@@ -66,7 +66,7 @@ Le C++ n'est pas le sujet. Les participants ne l'écrivent pas ; ils corrigeront
 - Le premier `pixi install` est long : lancez-le tôt.
 - Les tâches s'enchaînent avec `depends-on`, tout se construit dans `.build`.
 - `gtest` va dans la feature `test`, pas dans `[dependencies]`.
-- Commitez `pixi.toml` **et** `pixi.lock`.
+- Travaillez dans `worktree/add-pixi`, commitez `pixi.toml` **et** `pixi.lock`, puis ouvrez une pull request.
 
 <!--
 La commande pour les plateformes est : pixi workspace platform add linux-64 osx-arm64 win-64.

@@ -38,10 +38,10 @@ needs prend l'identifiant du travail, pas son titre. À la fin, tests dépend de
 
 ## En local : installation et premier passage
 
-- Lancez `pre-commit install` dans chaque clone, sinon les hooks ne tournent pas.
+- Lancez `pre-commit install` dans chaque nouveau worktree : les hooks appellent l'environnement pixi du worktree qui les a installés.
 - Le premier passage reformate et échoue : relancez-le après avoir ajouté les fichiers modifiés, puis commitez.
-- `no-commit-to-branch` refuse tout commit sur `main` : travaillez sur une branche.
-- Le `solve-group` commun aligne les versions des bibliothèques dans `lint` et `default`.
+- `no-commit-to-branch` refuse tout commit sur `main` : travaillez dans le worktree de la branche.
+- Le `solve-group` commun aligne les versions des bibliothèques dans `default`, `test` et `lint`.
 
 ---
 

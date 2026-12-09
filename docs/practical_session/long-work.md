@@ -30,15 +30,22 @@ Nous ne rentrerons pas ici dans les détails de la construction du cron. Il vous
 Sur un dépôt public, GitHub désactive automatiquement un workflow déclenché par `schedule` après 60 jours sans activité dans le dépôt. Le workflow ne tourne alors plus du tout, même sur les pull requests. Vous pouvez le réactiver dans l'onglet `Actions` du dépôt, ou avec la commande `gh workflow enable`.
 :::
 
-::: info
-N'oubliez pas de retourner dans la branche `main` et de faire
+::: info Avant de commencer
+La pull request du chapitre précédent doit être fusionnée. Depuis la racine de votre dépôt, qui reste sur `main`, supprimez le worktree précédent, mettez `main` à jour et créez celui de ce chapitre (voir l'[aide-mémoire](cheat-sheet.md#travailler-dans-un-worktree))
 
 ```bash
+git worktree remove worktree/add-doc
+git branch -D add-doc
 git pull
+git worktree add -b long-run worktree/long-run
+cd worktree/long-run
+pixi run -e lint pre-commit install
 ```
+
+La dernière commande réinstalle les hooks pre-commit : ils pointent vers l'environnement pixi du worktree qui les a installés, et ce worktree vient d'être supprimé.
 :::
 
-Créez une nouvelle branche où vous ajouterez le workflow `long_run.yml`.
+Vous ajouterez dans ce worktree le workflow `long_run.yml`.
 
 Dans ce workflow, nous voulons
 
