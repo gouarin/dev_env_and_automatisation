@@ -306,6 +306,8 @@ Le terminal fait 100 colonnes sur 28 lignes, avec une police lisible à 1280×72
 
 Pour le tournage, `demo/setup.sh` recrée un dépôt vierge, après `gh repo delete gouarin/demo-agent-layer`.
 
+**Troisième essai (9 décembre 2026)**, depuis un dépôt recréé par `demo/setup.sh` : scènes 1, 2, 4, 5 et 6 sans correction à la main (PR #1, issue #2, PR #3). Le jeton doit avoir la permission Workflows : la scène 1 ajoute deux workflows. Dans la scène 2, l'agent a cette fois tenté la première commande sans citer `AGENTS.md`, et le hook l'a bloquée : il faut plusieurs prises pour obtenir le refus. La scène 3 est faite par l'humain, hors de l'agent : le hook de l'équipe interdit à l'agent de produire un commit signé, même pour la démonstration.
+
 La vidéo complète va dans le README du modèle et sur la page bonus. L'extrait est montré dans les diapositives.
 
 ## Dans le cours
