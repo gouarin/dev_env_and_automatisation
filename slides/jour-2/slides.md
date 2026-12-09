@@ -41,5 +41,9 @@ src: ./pages/13-packaging.md
 ---
 
 ---
+src: ./pages/14-readme-templates.md
+---
+
+---
 src: ./pages/90-conclusion.md
 ---

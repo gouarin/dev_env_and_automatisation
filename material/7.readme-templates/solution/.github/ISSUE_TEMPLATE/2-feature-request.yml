@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a new option or a new way to draw.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      description: The need behind the feature, in a few sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: usage
+    attributes:
+      label: How would you use it?
+      description: The command line or the C++ code you would like to write.
+      render: shell
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today?
+      description: The workaround you use, if any.

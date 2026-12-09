@@ -57,7 +57,9 @@ Une étape peut être coupée par une pause, le déjeuner ou la nuit : les parti
 | Travaux longs | `material/5.long-run/solution` | aucun |
 | Versions | `material/6.packaging/solution` | release `v0.0.1`, jeton `RELEASE_PLEASE`, droit de GitHub Actions à créer des pull requests ; au moins un commit `feat` ou `fix` depuis `v0.0.1` pour tester release-please |
 | Paquet conda | `material/6.packaging/solution` | prérequis de la ligne Versions, compte anaconda.org et jeton `ANACONDA_TOKEN` ; un nouveau commit `feat` ou `fix` après la dernière release pour tester la publication |
+| Bonus : readme et templates | `material/7.readme-templates/solution` | aucun ; les templates ne sont actifs qu'une fois fusionnés sur `main` |
 
+- **Chapitre bonus.** `docs/practical_session/readme-templates.md` (readme, badges, formulaires d'issues, template de pull request) n'a pas de créneau. Il occupe ceux qui finissent le packaging en avance ; les autres le feront après l'atelier. Son introduction (`jour-2/14-readme-templates`) n'est présentée que si une partie du groupe y arrive avant la conclusion.
 - **Étape facultative.** Si le groupe a plus de 45 min de retard au début du jour 2, les travaux longs deviennent facultatifs : on présente quand même leur introduction (pourquoi, pièges), puis on passe au packaging. Les 1h15 libérées servent de tampon. Le packaging ne dépend pas des travaux longs.
 
 ## La figure du processus
@@ -346,7 +348,7 @@ Deux slides de reprise dans `jour-2/01-fin-pre-commit`, sans refaire toute l'int
   6. Les vérifications longues la nuit.
   7. release-please, puis un paquet.
   8. Licence, readme, `CONTRIBUTING.md`, templates d'issues, code de conduite.
-- Ce qui a été évoqué mais pas pratiqué ou approfondi : GitLab CI/CD, PyPI, la publication sur conda-forge, la couverture de code, ainsi que la rédaction effective du readme, de `CONTRIBUTING.md`, du code de conduite et des templates d'issues et de pull requests.
+- Ce qui a été évoqué mais pas pratiqué ou approfondi : GitLab CI/CD, PyPI, la publication sur conda-forge, la couverture de code, ainsi que la rédaction de `CONTRIBUTING.md` et du code de conduite. Le readme et les templates d'issues et de pull requests ont leur chapitre bonus.
 - Tour de table et retours sur cette première édition.
 - Le lien vers le site et vers les issues du cours.
 
@@ -378,4 +380,5 @@ Les titres ci-dessous donnent la séquence des slides de chaque fichier. Les int
 | `slides/jour-2/pages/11-travaux-longs.md` | Figure étape 5 ; tests rapides contre travaux de nuit ; cron, nombre de commits et sorties entre travaux ; outils clang-tidy et base de compilation ; principaux pièges ; au-delà du C++ et rattrapage |
 | `slides/jour-2/pages/12-versions.md` | Figure étape 7 côté version ; pourquoi automatiser et ordre de la séquence ; première version et vérification du titre ; SemVer ; commit `feat` ou `fix` indispensable, ouverture puis fusion de la pull request de version, second passage de release-please ; jetons et permissions ; état attendu avant la pause et création du compte anaconda.org |
 | `slides/jour-2/pages/13-packaging.md` | Figure étape 7 côté paquet ; pourquoi valider en local avant d'automatiser ; recette rattler-build ; construction et test dans un projet séparé ; dépôt manuel sur anaconda.org ; schéma final de `conda.yml`, quatre runners, export de `VERSION` et nouveau commit `feat` ou `fix` pour la release de test ; principaux pièges, au-delà du C++ et rattrapage |
+| `slides/jour-2/pages/14-readme-templates.md` | Figure étapes 8 et 9 ; pourquoi la page d'accueil et les templates ; templates d'abord, readme ensuite ; pièges des formulaires ; badges et pièges du readme ; au-delà du C++ et correction |
 | `slides/jour-2/pages/90-conclusion.md` | Figure complète ; ce qui est maintenant automatisé ; checklist « Pour votre projet » ; sujets non pratiqués ; liens vers le projet final et les issues ; tour de table |

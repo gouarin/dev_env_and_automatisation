@@ -1,0 +1,66 @@
+name: Bug report
+description: splinart-cpp crashes, fails to install or draws a wrong image.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please check first that it has not already been [reported](https://github.com/gouarin/splinart-cpp/issues).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you see, and the error message if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The command line that shows the bug. Give a `--seed` if the image is wrong, so that we can draw the same one.
+      placeholder: splinart-cpp --seed 42 --nb-circles 3
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version of splinart-cpp, or the commit if you built it from the sources.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: installation
+    attributes:
+      label: How did you install splinart-cpp?
+      options:
+        - conda package
+        - from the sources with pixi
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      multiple: true
+      options:
+        - Linux
+        - macOS (Intel)
+        - macOS (Apple Silicon)
+        - Windows
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      description: Copy and paste the output of the command. It is formatted as code, no need for backticks.
+      render: shell
