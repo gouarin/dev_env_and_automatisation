@@ -90,11 +90,12 @@ jobs:
               with:
                   pixi-version: ${{ steps.learner.outputs.pixi-version }}
                   manifest-path: learner/pixi.toml
+                  environments: test
                   cache: true
 
             - name: Run the tests, as the step 2 workflow does
               working-directory: learner
-              run: pixi run test
+              run: pixi run -e test test
 
     # Outside pull requests, nobody watches the run: keep one issue open while the replay fails.
     report:

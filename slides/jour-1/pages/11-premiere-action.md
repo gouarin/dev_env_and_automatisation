@@ -26,7 +26,7 @@ layout: figure
 
 - `.github/workflows/ci.yml`, déclenché sur `pull_request`.
 - Une matrice de trois systèmes.
-- Chaque travail installe pixi et lance `pixi run test`.
+- Chaque travail installe pixi et lance `pixi run -e test test`.
 - La pull request est fusionnée en squash, avec un titre conventionnel.
 
 ---
@@ -38,7 +38,7 @@ layout: figure
 - Dans sa documentation, repérez comment elle exploite `pixi.lock` et comment activer le cache.
 
 <!--
-Notes formateur, ne pas projeter avant la recherche : la correction utilise actions/checkout, prefix-dev/setup-pixi avec cache: true, puis pixi run test.
+Notes formateur, ne pas projeter avant la recherche : la correction utilise actions/checkout, prefix-dev/setup-pixi avec environments: test et cache: true, puis pixi run -e test test.
 Donner le nom de l'action uniquement pour débloquer.
 -->
 
@@ -55,7 +55,7 @@ Donner le nom de l'action uniquement pour débloquer.
 
 ## Au-delà du C++, et rattrapage
 
-- Le workflow ne contient que `pixi run test`.
+- Le workflow ne contient que `pixi run -e test test`.
 - En Python ou en Rust, seule la tâche change : la matrice, les déclencheurs et pixi restent.
 
 <p class="dv-ref">Correction : <code>material/2.first-action/solution</code><br>Sur GitHub : aucun réglage à refaire.</p>

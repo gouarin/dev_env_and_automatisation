@@ -34,13 +34,13 @@ def check_solution_ci(project: Path, branch: str = "replay") -> None:
     """Run the jobs of the `Run CI` workflow of steps 3 to 5 on `project`.
 
     The tests run before cppcheck, in the order of the learner: from step 1,
-    `pixi run test` creates the `.build` directory that cppcheck reuses.
+    `pixi run -e test test` creates the `.build` directory that cppcheck reuses.
     """
     if not (project / ".git").exists():
         git_init(project, branch)
-    run(["pixi", "install", "--locked", "-e", "default", "-e", "lint"], project)
+    run(["pixi", "install", "--locked", "-e", "default", "-e", "test", "-e", "lint"], project)
     run(PRE_COMMIT + ["--show-diff-on-failure"], project)
-    run(["pixi", "run", "--locked", "test"], project)
+    run(["pixi", "run", "--locked", "-e", "test", "test"], project)
     bash(CPPCHECK, project, "lint")
 
 
@@ -49,8 +49,8 @@ def test_step1_pixi(project: Path) -> None:
     overlay(step_dir("0.initialization/required_files"), project)
     overlay(step_dir("1.pixi/solution"), project)
 
-    run(["pixi", "install", "--locked"], project)
-    run(["pixi", "run", "--locked", "test"], project)
+    run(["pixi", "install", "--locked", "-e", "default", "-e", "test"], project)
+    run(["pixi", "run", "--locked", "-e", "test", "test"], project)
     run(["pixi", "run", "--locked", "build"], project)
 
 
@@ -74,9 +74,9 @@ def test_step3_learner(project: Path) -> None:
     git_commit(project, "format the code")
 
     # The chapter warns that cppcheck first finds an unused variable.
-    run(["pixi", "install", "--locked", "-e", "default", "-e", "lint"], project)
+    run(["pixi", "install", "--locked", "-e", "default", "-e", "test", "-e", "lint"], project)
     run(PRE_COMMIT + ["--show-diff-on-failure"], project)
-    run(["pixi", "run", "--locked", "test"], project)
+    run(["pixi", "run", "--locked", "-e", "test", "test"], project)
     result = bash(CPPCHECK, project, "lint", check=False)
     assert result.returncode != 0, "cppcheck should find the unused variable of step 0"
     assert "Variable 'unused' is assigned a value that is never used" in result.stdout

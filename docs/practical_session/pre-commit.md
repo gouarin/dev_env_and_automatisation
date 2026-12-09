@@ -20,37 +20,38 @@ Voyons voir si pre-commit peut nous aider.
 
 Nous décidons donc de mettre en place pre-commit pour que le code soit formaté toujours de la même manière.
 
-::: info
-N'oubliez pas de retourner dans la branche `main` et de faire
+::: info Avant de commencer
+La pull request du chapitre précédent doit être fusionnée. Depuis la racine de votre dépôt, qui reste sur `main`, supprimez le worktree précédent, mettez `main` à jour et créez celui de ce chapitre (voir l'[aide-mémoire](cheat-sheet.md#travailler-dans-un-worktree))
 
 ```bash
+git worktree remove worktree/first-action
+git branch -D first-action
 git pull
+git worktree add -b add-pre-commit worktree/add-pre-commit
+cd worktree/add-pre-commit
 ```
-
-pour récupérer les derniers changements.
 :::
-
-Nous allons créer à présent une nouvelle branche `add-pre-commit`.
 
 ### Un environnement pour l'analyse du code
 
-pre-commit, et `cppcheck` que nous verrons plus bas, ne servent ni à compiler ni à lancer `splinart-cpp`. Plutôt que de les ajouter à l'environnement de tout le projet, nous allons créer avec pixi un environnement réservé à l'analyse du code. Ajoutez à votre `pixi.toml`
+pre-commit, et `cppcheck` que nous verrons plus bas, ne servent ni à compiler ni à lancer `splinart-cpp`. Comme pour les tests, nous allons leur créer avec pixi un environnement réservé à l'analyse du code. Ajoutez à votre `pixi.toml`
 
 ```toml
 [feature.lint.dependencies]
 pre-commit = ">=4.7.0,<5"
 cppcheck = ">=2.22.0,<3"
+```
 
-[environments]
-default = { solve-group = "default" }
+et la ligne suivante dans la section `[environments]`
+
+```toml
 lint = { features = ["lint"], solve-group = "default" }
 ```
 
 puis lancez `pixi lock` pour mettre à jour `pixi.lock`.
 
-- Une *feature* regroupe des dépendances (ici `lint`). Elle n'est installée que dans les environnements qui la demandent.
-- L'environnement `lint` contient les dépendances du projet et celles de la feature `lint`. L'environnement `default` reste inchangé : c'est lui que `pixi run test` utilise.
-- Le `solve-group` commun impose les mêmes versions dans les deux environnements : les outils d'analyse voient exactement les bibliothèques utilisées pour compiler.
+- L'environnement `lint` contient les dépendances du projet et celles de la feature `lint`. Les environnements `default` et `test` restent inchangés.
+- Le `solve-group` commun impose les mêmes versions dans tous ces environnements : les outils d'analyse voient exactement les bibliothèques utilisées pour compiler.
 
 ::: tip
 Vous pouvez obtenir le même résultat en ligne de commande
@@ -58,8 +59,10 @@ Vous pouvez obtenir le même résultat en ligne de commande
 ```bash
 pixi add --feature lint pre-commit cppcheck
 pixi workspace environment add lint --feature lint --solve-group default
-pixi workspace environment add default --solve-group default --force
+pixi upgrade --feature lint
 ```
+
+Tant que l'environnement `lint` n'existe pas, `pixi add --feature` écrit `"*"` comme version : `pixi upgrade` remplace ensuite ces `"*"` par des intervalles de versions.
 :::
 
 Pour lancer une commande dans cet environnement, il suffit d'ajouter `-e lint`, par exemple `pixi run -e lint pre-commit --version`. Vous pouvez aussi ouvrir un shell dans cet environnement
@@ -81,6 +84,8 @@ Exécutez l'initialisation des **hooks** à l'aide de la ligne de commande
 ```bash
 pixi run -e lint pre-commit install
 ```
+
+Les hooks sont communs à tous les worktrees du dépôt, mais ils appellent pre-commit dans l'environnement pixi du worktree où vous les avez installés. Quand ce worktree est supprimé, `git commit` échoue avec le message `` `pre-commit` not found ``. Relancez donc cette commande dans chaque nouveau worktree : les chapitres suivants le font dès leur création.
 
 Exécutez maintenant les vérifications sur l'ensemble des répertoires et regardez les résultats
 

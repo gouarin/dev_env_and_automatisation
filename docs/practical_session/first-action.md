@@ -13,16 +13,21 @@
 
 Nous allons ici mettre en place la première action à exécuter par GitHub Actions. Nous allons voir si ce que nous avons réussi à faire fonctionner localement avec pixi fonctionne également dans l'intégration continue.
 
-Vous allez commencer par créer une branche, car, rappelez-vous il est interdit de mettre des choses directement dans la branche principale. Nous voulons nous assurer que les changements soient le plus sain possible par rapport à notre cadre de développement.
+Comme pour l'environnement de développement, ces changements passent par une branche et une pull request : la branche principale est protégée.
 
-
-## Premier workflow
-
-Allons-y, créons cette nouvelle branche
+::: info Avant de commencer
+La pull request du chapitre précédent doit être fusionnée. Depuis la racine de votre dépôt, qui reste sur `main`, supprimez le worktree précédent, mettez `main` à jour et créez celui de ce chapitre (voir l'[aide-mémoire](cheat-sheet.md#travailler-dans-un-worktree))
 
 ```bash
-git checkout -b first-action
+git worktree remove worktree/add-pixi
+git branch -D add-pixi
+git pull
+git worktree add -b first-action worktree/first-action
+cd worktree/first-action
 ```
+:::
+
+## Premier workflow
 
 Nous allons maintenant créer le fichier `.github/workflows/ci.yml` contenant
 
@@ -39,7 +44,7 @@ jobs:
 
 ```
 
-Ajoutez ce fichier via un commit et pousser la branche sur votre dépôt GitHub.
+Ajoutez ce fichier via un commit et poussez la branche sur votre dépôt GitHub avec `git push -u origin first-action`.
 
 Vous devriez être en mesure d'ouvrir une pull request à partir de cette branche. Une fois que c'est fait, vous devriez voir l'action se mettre en place, car nous avons demandé qu'elle se déclenche à chaque pull request. Pour plus de détail, vous pouvez par ailleurs aller dans l'onglet `Actions`.
 
@@ -48,7 +53,7 @@ Vous devriez être en mesure d'ouvrir une pull request à partir de cette branch
 Si tout s'est bien passé, ajoutez l'étape suivante
 
 ```yaml
-- run: pixi run test
+- run: pixi run -e test test
 ```
 
 Ajoutez ces changements dans la pull request : il suffit de commiter ces changements localement et de les pousser.
@@ -58,6 +63,10 @@ L'intégration continue devrait échouer, car la commande `pixi` n'est pas recon
 Vous pourriez le faire à la main, mais il vous faut savoir comment différencier l'installation entre OS et vous ne savez pas encore comment faire. Vous vous dites que vous allez peut-être trouver votre bonheur dans le [MarketPlace](https://github.com/marketplace?type=actions).
 
 Recherchez s'il existe une action pour installer pixi et si oui, ajoutez cette étape à votre processus.
+
+::: tip
+Les tests vivent dans l'environnement `test`. Demandez à l'action de l'installer, et de le mettre en cache, avec son option `environments`.
+:::
 
 Vous devriez maintenant avoir une action qui construit et teste l'application sous ubuntu.
 
@@ -102,6 +111,6 @@ Il est nécessaire de mettre 3.10 entre guillemets, car sinon l'intégration con
 
 Pour accéder aux éléments de la matrice, il suffit de faire `matrix.nom`. Vous pouvez définir la liste entre `[]` comme pour l'entrée `os` ou sous forme de tirets comme pour `py-version`.
 
-Modifiez votre workflow pour que celui-ci soit également testé sur macOS (`macos-latest`) et Windows (`windows-latest`).
+Modifiez votre workflow pour que celui-ci soit également testé sur macOS (`macos-latest`) et Windows (`windows-latest`). Les noms possibles pour `runs-on` sont listés dans [GitHub-hosted runners](https://docs.github.com/actions/reference/runners/github-hosted-runners).
 
 Une fois que tout fonctionne, vous pouvez faire un `Squash and merge`.

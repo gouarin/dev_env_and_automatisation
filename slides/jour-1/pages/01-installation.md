@@ -7,7 +7,7 @@ layout: section
 30 minutes, ensemble
 
 <!--
-9h45. Objectif : tout le monde lance `pixi run test` avant 10h15, le téléchargement tourne pendant la suite.
+9h45. Objectif : tout le monde lance `pixi run -e test test` avant 10h15, le téléchargement tourne pendant la suite.
 -->
 
 ---
@@ -47,7 +47,7 @@ git clone https://github.com/gouarin/dev_env_and_automatisation
 ```
 
 - Copiez `material/1.pixi/solution` dans un dossier temporaire, avec les fichiers de `material/0.initialization/required_files`.
-- Lancez `pixi run test` dans ce dossier.
+- Lancez `pixi run -e test test` dans ce dossier.
 - Le premier lancement télécharge OpenCV et le compilateur : laissez-le tourner pendant la suite.
 
 <!--

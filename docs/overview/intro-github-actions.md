@@ -52,7 +52,7 @@ Reprenons ces quelques lignes
 - `name` permet de donner un nom à votre action. Si vous ne le faites pas, le nom de l'action sera le nom du fichier.
 - `on` décrit à quel moment l'action doit être déclenchée. Ici, ce sera au moment d'une pull request: ouverture ou modification.
 - Nous avons ensuite la liste des travaux à effectuer. Ici, il n'y en a qu'un qui s'appelle `print-hello`.
-  - `runs-on` définit sur quel OS le travail va être exécuté. Nous avons choisi ici ubuntu, mais vous en avez d'autres comme nous le verrons dans la suite.
+  - `runs-on` définit sur quel OS le travail va être exécuté. Nous avons choisi ici ubuntu, mais vous en avez d'autres comme nous le verrons dans la suite. La liste des machines fournies par GitHub (les *runners*), avec leurs systèmes et leurs ressources, se trouve dans [GitHub-hosted runners](https://docs.github.com/actions/reference/runners/github-hosted-runners).
   - `steps` définit les étapes du travail. Il n'y a ici qu'une étape utilisant `run` qui indique une ligne de commande à exécuter dans un shell.
 
 ::: info

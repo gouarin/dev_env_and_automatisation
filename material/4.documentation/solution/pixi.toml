@@ -9,12 +9,9 @@ platforms = ["linux-64", "win-64", "osx-64", "osx-arm64"]
 [tasks]
 clean = { cmd = "ninja -C .build -t clean" }
 configure = { cmd = "cmake -G Ninja -S . -B .build -DCMAKE_BUILD_TYPE=Release" }
-configure_test = { cmd = "cmake -G Ninja -S . -B .build -DBUILD_TESTS=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo" }
 build_ninja = { cmd = "ninja -C .build" }
 build = { depends-on = ["configure", "build_ninja"] }
-build_test = { depends-on = ["configure_test", "build_ninja"] }
 start = { cmd = ".build/splinart-cpp", depends-on = ["build"] }
-test = { cmd = ".build/tests/test_splinart", depends-on = ["build_test"] }
 
 [dependencies]
 cxx-compiler = ">=2.0.0,<3"
@@ -23,7 +20,14 @@ opencv = ">=5.0.0,<6"
 cli11 = ">=2.7.2,<3"
 xtensor = ">=0.27.1,<0.28"
 ninja = ">=1.13.2,<2"
+
+[feature.test.dependencies]
 gtest = ">=1.18.0,<2"
+
+[feature.test.tasks]
+configure_test = { cmd = "cmake -G Ninja -S . -B .build -DBUILD_TESTS=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo" }
+build_test = { depends-on = ["configure_test", "build_ninja"] }
+test = { cmd = ".build/tests/test_splinart", depends-on = ["build_test"] }
 
 [feature.lint.dependencies]
 pre-commit = ">=4.7.0,<5"
@@ -42,5 +46,6 @@ doc = { cmd = "make html", cwd = "doc" }
 
 [environments]
 default = { solve-group = "default" }
+test = { features = ["test"], solve-group = "default" }
 lint = { features = ["lint"], solve-group = "default" }
 doc = { features = ["doc"], no-default-feature = true }
