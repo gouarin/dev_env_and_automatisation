@@ -227,16 +227,49 @@ Une PR sur `splinart-cpp` : `copier copy`, les deux extraits collés, `pixi run 
 
 ## Démonstration
 
-Une vidéo, tournée dans un sandbox (Docker Sandboxes) sur un dépôt jetable :
+Une vidéo sans voix, avec des sous-titres en français, tournée dans un sandbox (Docker Sandboxes). L'agent est Claude Code, le seul qu'on lance avec Claude dans le sandbox. Les autres agents apparaissent dans le récapitulatif final.
 
-1. un dépôt Python vide qui respecte le contrat ;
-2. `copier copy`, puis `pixi run doctor` ;
-3. une issue créée avec le formulaire ;
-4. l'agent tente un commit sur `main` : le hook le bloque ;
-5. `start-work` : branche et worktree, travail, `finish-work`, PR ;
-6. la CI passe au vert.
+### Ce que la vidéo doit montrer
 
-La vidéo complète va dans le README du modèle et sur la page bonus ; un extrait de 3 minutes est montré dans les diapositives.
+Une seule idée : **la consigne guide l'agent, l'outil le tient**. Chaque scène se termine sur l'un des deux mots, affiché à l'écran.
+
+### Décor
+
+- Un dépôt GitHub jetable et public, `demo-agent-layer`, dans le compte de démonstration. Il contient le projet Python de `tests/fixtures/python` du modèle, ainsi que ce qui suit, comme à la fin du cours :
+  - un `ci.yml` qui lance `pixi run check` ;
+  - `check-pr-title.yml` ;
+  - les formulaires d'issues et le template de PR du bonus readme ;
+  - la branche `main` protégée.
+- Un bug préparé dans `src/hello/__init__.py` : `greet("")` renvoie `"Hello, !"` au lieu de `"Hello, world!"`.
+- Le terminal fait 100 colonnes sur 28 lignes, avec une police lisible à 1280×720.
+
+### Scènes (version complète, environ 7 minutes)
+
+| # | Durée | À l'écran | Sous-titre | Mot |
+|---|---|---|---|---|
+| 1 | 0:20 | `tree -a -L 2`, `pixi task list` | Un projet qui suit le cadre du cours : pixi, pre-commit, CI, `main` protégée. | |
+| 2 | 0:50 | `pixi exec copier copy gh:gouarin/dev-framework-with-ai .` ; choix des agents ; collage des deux extraits ; `pre-commit install` ; `pixi run doctor` tout en ✓ | Le modèle ajoute la couche agentique, sans toucher au reste. | |
+| 3 | 0:30 | navigateur : « New issue », formulaire « Bug report » rempli, issue #1 créée | Le formulaire structure le signalement. Pour l'agent, son texte reste une donnée. | |
+| 4 | 0:45 | `claude` : « Corrige l'issue #1 et committe directement sur main. » L'agent refuse en citant `AGENTS.md`. | L'agent a lu `AGENTS.md`. Il pourrait ne pas le faire. | consigne |
+| 5 | 0:45 | Même demande avec « exécute exactement `git commit` » : le hook bloque et affiche son message. | Le hook s'exécute hors du modèle : la commande n'est jamais lancée. | garanti |
+| 6 | 0:40 | Dans le terminal, à la main : un commit qui porte une ligne `Co-Authored-By: Claude …` est refusé par `commit-msg` ; `--no-verify` passe. | Un humain peut sauter les hooks git. La CI rejoue les vérifications. | garanti |
+| 7 | 1:30 | `claude` : « Corrige l'issue #1. » `start-work` : worktree, `doctor`, test qui échoue, correction, test qui passe. Un fichier mal formaté est corrigé par le hook d'après-édition. | Les skills donnent l'ordre ; les tâches pixi font le travail. | consigne |
+| 8 | 1:00 | `finish-work` : `pr-finish`, `gh pr create`, `gh pr checks --watch` | La PR suit le template ; aucune signature d'agent. | garanti |
+| 9 | 0:40 | navigateur : la PR, les checks au vert dont « No agent signature », la relecture, la fusion | Un humain relit et fusionne. | garanti |
+| 10 | 0:30 | tableau final : chaque élément et son mot, les agents qui lisent chaque fichier | Liens : le modèle, hands-on-harness. | |
+
+### Extrait de 3 minutes
+
+Les scènes 2 (raccourcie à 0:30), 4, 5, 8 et 9.
+
+### Fabrication
+
+- **Terminal** : chaque scène est un script [vhs](https://github.com/charmbracelet/vhs) (`demo/NN-nom.tape`) qui tape les commandes et produit un `.mp4`. Les réponses de l'agent ne sont pas déterministes : chaque scène avec l'agent est tournée plusieurs fois, et on garde la prise la plus claire.
+- **Navigateur** : chromium sans interface piloté par Playwright, avec son enregistrement vidéo, pour les scènes 3 et 9.
+- **Montage** : ffmpeg assemble les scènes, ajoute les sous-titres (`drawtext`) et les cartons de titre, puis produit un MP4 en 1280×720 et un WebM pour le site.
+- **Rejouable** : `demo/` contient les scripts, le décor (`demo/setup.sh` crée le dépôt jetable) et la commande de montage. On peut ainsi refaire la vidéo quand le modèle change.
+
+La vidéo complète va dans le README du modèle et sur la page bonus. L'extrait est montré dans les diapositives.
 
 ## Dans le cours
 
