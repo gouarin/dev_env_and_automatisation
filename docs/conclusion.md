@@ -14,6 +14,8 @@ Si vous avez apprécié le contenu de ce document, n'hésitez pas à mettre une 
 
 Le readme et les templates d'issues et de pull requests font l'objet d'un [chapitre bonus](practical_session/readme-templates.md), à faire en fin d'atelier si vous avez du temps, ou sur votre projet. Nous n'avons en revanche pas passé de temps sur les fichiers comme `CONTRIBUTING.md` ou `CODE_OF_CONDUCT.md`. Si vous pensez que c'est utile, faites-le savoir.
 
+Un second [chapitre bonus](practical_session/agents.md) regarde ce cadre à l'heure des agents de code. Il range chaque règle selon qui peut la contourner, ajoute à votre projet une couche pour les agents avec le modèle [dev-framework-with-ai](https://github.com/gouarin/dev-framework-with-ai), et montre en vidéo un agent qui corrige un bug en respectant le cadre. La formation [hands-on-harness](https://ai-for-dev.github.io/hands-on-harness) va plus loin sur la construction d'un harnais d'agent.
+
 Mais, sachez que tous ces éléments ainsi que ceux trouvés dans l'atelier sont tous dans un répertoire qui montre le projet dans son état final
 
 <figure>
