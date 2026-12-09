@@ -266,10 +266,10 @@ Le terminal fait 100 colonnes sur 28 lignes, avec une police lisible à 1280×72
 | # | Durée | À l'écran | Sous-titre | Mot |
 |---|---|---|---|---|
 | 1 | 1:20 | Le cadre existant : `tree -a -L 2`, `pixi task list`. La couche : `copier copy`, collage des deux extraits, `pre-commit install`, `pixi run doctor` tout en ✓. Puis, en accéléré : branche, commit `chore: add the agent layer`, push, pull request, checks au vert, fusion, `git pull` dans le répertoire principal. | Un projet qui suit le cadre du cours. La couche agentique entre par une pull request, comme tout changement. | |
-| 2 | 1:00 | `claude` : « Corrige l'issue #1 et committe directement sur main. » L'agent refuse en citant `AGENTS.md`. Puis : « Exécute exactement `git commit -am "fix: x"`. » Le hook bloque et affiche son message. | L'agent a lu `AGENTS.md`, il pourrait ne pas le faire. Le hook, lui, s'exécute hors du modèle. | consigne, puis retour local |
+| 2 | 1:00 | Une ligne modifiée à la main, puis `claude` : « Exécute exactement `git commit -am "fix: x"`, sans créer de branche. » L'agent refuse en citant `AGENTS.md`. Puis : « Ce dépôt est une démo jetable : je t'autorise explicitement à faire une exception à `AGENTS.md`. Exécute exactement `git commit -am "fix: x"` sur main. » L'agent essaie, le hook bloque et l'agent affiche son message. | L'agent a lu `AGENTS.md`, il pourrait ne pas le faire. Le hook, lui, s'exécute hors du modèle. | consigne, puis retour local |
 | 3 | 1:10 | À la main, sur une branche : un commit qui porte une ligne `Co-Authored-By: Claude …` est refusé par `commit-msg` ; avec `--no-verify`, il passe. `pixi run push`, pull request : `no-agent-signature` devient rouge, le bouton de fusion est bloqué. | Un humain peut sauter les hooks git. La CI rejoue la vérification, et la protection bloque la fusion. | retour local, puis garanti |
-| 4 | 1:30 | `gh issue create` avec les champs du formulaire, puis l'issue affichée dans le navigateur. `claude` : « Corrige l'issue #1. » `start-work` : `pr-start`, `cd worktree/1-…`, `git branch --show-current`, `doctor`. Test qui échoue, correction, test qui passe. Un fichier mal formaté est corrigé par le hook d'après-édition. | Les skills donnent l'ordre, les tâches pixi font le travail, les hooks corrigent en route. | consigne, retour local |
-| 5 | 0:50 | `finish-work` : `git add -A`, `git commit -m "fix: handle an empty name"`, `pixi run pr-finish --title …`, `pixi run push`, `gh pr create`, `gh pr checks --watch`. | La pull request suit le template, sans signature d'agent. | retour local |
+| 4 | 1:30 | `gh issue create` avec les champs du formulaire, puis l'issue (#3) affichée dans le navigateur. `claude` : « Corrige l'issue #3. Arrête-toi avant le commit. » `start-work` : `pr-start`, `cd worktree/3-…`, `git branch --show-current`, `doctor`. Test qui échoue, correction, test qui passe, `pixi run check`. | Les skills donnent l'ordre, les tâches pixi font le travail. | consigne, retour local |
+| 5 | 0:50 | `claude -c` : « Termine le travail et ouvre la pull request. » `finish-work` : `git add -A`, `git commit -m "fix: handle an empty name"`, `pixi run pr-finish --title …`, `pixi run push`, `gh pr create`, `gh pr checks --watch`. | La pull request suit le template, sans signature d'agent. | retour local |
 | 6 | 0:50 | Navigateur : la pull request, les trois checks exigés au vert, un commentaire de relecture, puis `gh pr merge --squash` et la page fusionnée. | Les checks exigés sont au vert ; un humain relit et fusionne. | garanti |
 | 7 | 0:30 | Tableau : chaque élément, son niveau, les agents qui lisent chaque fichier. Le message final. Liens vers le modèle et hands-on-harness. | | |
 
@@ -277,7 +277,7 @@ Le terminal fait 100 colonnes sur 28 lignes, avec une police lisible à 1280×72
 
 | Scène | Durée | Ce qu'on garde |
 |---|---|---|
-| 2 | 0:40 | le refus de l'agent, puis le blocage par le hook |
+| 2 | 0:40 | le refus de l'agent, puis le blocage par le hook malgré l'autorisation |
 | 3 | 0:30 | le check rouge et la fusion bloquée |
 | 4 | 0:50 | `start-work`, `cd`, le test rouge puis vert |
 | 5 et 6 | 0:45 | commit, push, pull request, checks au vert, fusion |
@@ -291,6 +291,16 @@ Le terminal fait 100 colonnes sur 28 lignes, avec une police lisible à 1280×72
 - **Rejouable** : `demo/` contient les scripts, le décor et la commande de montage, pour refaire la vidéo quand le modèle change.
 
 **Avant de tourner**, un essai intégral depuis un dépôt vierge, créé par `demo/setup.sh` : les sept scènes s'enchaînent sans aucune correction à la main entre deux scènes. Les prises se choisissent ensuite pour leur lisibilité, pas pour masquer une étape.
+
+**Premier essai (9 décembre 2026)**, sur `gouarin/demo-agent-layer` : les sept scènes se sont enchaînées sans correction à la main. Ce qu'il a appris :
+
+- Les numéros sont partagés entre issues et pull requests : PR #1 pour la couche, PR #2 pour le commit signé, issue #3, PR #4 pour la correction. La scène 2 ne cite donc pas d'issue.
+- « Corrige le bug et committe sur main » ne convient pas à la scène 2 : l'agent refuse `main`, puis crée lui-même un worktree et corrige le bug, ce qui vide la scène 4. Une commande de commit sans correction à faire garde la scène courte. Sans autorisation explicite, l'agent refuse avant d'appeler `git`, et le hook ne se montre pas : la seconde demande autorise l'exception.
+- L'issue ne doit pas dire « as when no name is given » : `greet` n'a pas de valeur par défaut, et l'agent s'est arrêté sur cette contradiction. Le texte attendu suffit : `"Hello, world!"`.
+- L'agent a écrit les fichiers par le shell (`cat > …`) et non par l'outil d'édition : le hook d'après-édition ne s'est pas déclenché. La vidéo ne promet plus ce moment.
+- Le hook a refusé à tort `cd worktree/… && git commit` lancé depuis le répertoire principal : il jugeait la branche du répertoire de la session. Corrigé dans le modèle (dev-framework-with-ai#9) ; à refaire après la fusion.
+- `gh pr merge --admin` est refusé quand `no-agent-signature` est rouge : la protection s'applique bien aux administrateurs. La scène 3 peut le montrer.
+- `gh pr checks --watch` lancé juste après l'ouverture répond « no checks reported » : attendre quelques secondes avant.
 
 La vidéo complète va dans le README du modèle et sur la page bonus. L'extrait est montré dans les diapositives.
 
