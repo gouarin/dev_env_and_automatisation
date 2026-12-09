@@ -170,7 +170,7 @@ jobs:
 
 - Le Marketplace contient des milliers d'actions : `actions/checkout` en est une.
 - Lisez la documentation d'une action avant de l'utiliser : entrées, versions, permissions.
-- `act` lance un workflow en local, limité à Linux dans Docker.
+- `act` lance un workflow en local : Linux dans Docker, macOS et Windows directement sur la machine.
 
 <!--
 Montrer qu'on peut créer un workflow depuis l'interface GitHub, sans faire la démo.

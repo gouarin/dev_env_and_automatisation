@@ -20,7 +20,7 @@ Vous trouverez plus d'informations ici: https://docs.gitlab.com/ee/ci/migration/
 :::
 
 ::: info act
-Vous avez l'outil [act](https://github.com/nektos/act) qui vous permet de tester localement votre processus défini par GitHub Actions. Malheureusement, cet outil ne fonctionne pour le moment que pour réaliser des actions sous linux via une image docker. Mais, il est normalement destiné à fonctionner aussi sur macos et windows.
+Vous avez l'outil [act](https://github.com/nektos/act) qui vous permet de tester localement vos workflows GitHub Actions. Les jobs Linux s'exécutent dans des conteneurs Docker, dont les images ne contiennent pas tous les outils des runners GitHub. Les jobs macOS et Windows peuvent s'exécuter directement sur votre machine (`act -P macos-latest=-self-hosted`), à condition d'être sous ce système : on ne teste qu'un système d'exploitation à la fois.
 :::
 
 ## Comment ça marche ?

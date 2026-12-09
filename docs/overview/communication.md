@@ -50,6 +50,8 @@ Il est recommandé de mettre en en-tête de fichier la licence ainsi que le copy
 // Copyright 2023 FOO TEAM. All rights reserved.
 ```
 
+La ligne `SPDX-License-Identifier` utilise un identifiant de la [liste des licences SPDX](https://spdx.org/licenses/) (`MIT`, `Apache-2.0`, `BSD-3-Clause`, `GPL-3.0-or-later`...). Comme cet identifiant est normalisé, des outils peuvent retrouver la licence de chaque fichier sans lire le texte complet : l'outil [REUSE](https://reuse.software/) vérifie par exemple que chaque fichier du dépôt en possède un. On peut aussi combiner plusieurs licences, comme dans `MIT OR Apache-2.0`.
+
 ## Que fait ce logiciel ?
 
 Lorsque vous avez besoin de savoir si un logiciel existe pour vos besoins, que faites-vous ? Probablement que vous allez faire une recherche sur votre moteur de recherche préféré, il se peut aussi que vous alliez directement sur GitHub pour taper quelques mots clés et voir si vous trouvez votre bonheur. Quoi qu'il en soit, la première page que vous allez trouver sera certainement la page d'un dépôt GitHub ou GitLab. Il est donc important que celle-ci donne assez de renseignements pour maintenir la lectrice ou le lecteur en haleine.
@@ -119,7 +121,7 @@ Les différentes parties de la documentation peuvent se résumer ainsi (elles se
 Pour faciliter l'écriture et rendre disponible cette documentation, vous avez à votre disposition de nombreux outils. En calcul scientifique, [sphinx](https://www.sphinx-doc.org) est très utilisé pour l'écriture et la génération de la documentation en différents formats (html, pdf, epub, ...). Il peut faire le lien avec les docstrings de Python, mais également la documentation de l'API réalisée avec [doxygen](https://www.doxygen.nl/) au travers de l'extension [breathe](https://breathe.readthedocs.io). L'écriture des autres documentations peut se faire en utilisant des fichiers markdowns, reStructuredText ou des notebooks Jupyter.
 
 ::: tip MyST
-MyST permet d'écrire en markdown tout en offrant une flexibilité que le format reStructuredText offre. Ce document est d'ailleurs rédigé en l'utilisant. Pour plus d'information https://mystmd.org.
+MyST permet d'écrire en markdown tout en offrant la flexibilité du format reStructuredText. Avec sphinx, il s'utilise au travers de l'extension [myst-parser](https://myst-parser.readthedocs.io), que nous mettrons en place dans la partie pratique sur la documentation. Il existe aussi un outil autonome, [mystmd](https://mystmd.org).
 :::
 
 Une fois que la documentation est bien générée localement, vous pouvez la rendre disponible en ligne en utilisant [Read the Docs](https://readthedocs.org) ou [GitHub Pages](https://pages.GitHub.com/). Nous verrons la deuxième possibilité en utilisant GitHub Actions.

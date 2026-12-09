@@ -130,6 +130,10 @@ configure = { cmd = [
 Il ne faut pas oublier d'installer `ninja` pour que cette tâche fonctionne.
 :::
 
+::: tip Remarque
+La commande peut aussi s'écrire en une seule chaîne de caractères : `configure = "cmake -G Ninja -S . -B .build"`. La forme en liste permet de commenter chaque argument.
+:::
+
 Pour exécuter cette tâche, il suffit de taper la ligne de commande suivante dans un terminal
 
 ```bash
