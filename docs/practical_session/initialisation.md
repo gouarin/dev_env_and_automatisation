@@ -241,10 +241,10 @@ Une fenêtre doit s'ouvrir avec un cercle comme celui présenté plus haut. Le t
 Lancez ensuite les tests
 
 ```bash
-pixi run test
+pixi run -e test test
 ```
 
-La tâche `test` n'existe que dans l'environnement `test` : pixi le choisit tout seul, l'installe la première fois et met à jour `pixi.lock`.
+L'option `-e test` indique l'environnement dans lequel lancer la tâche ; pixi l'installe la première fois et met à jour `pixi.lock`. Comme la tâche `test` n'existe que dans cet environnement, pixi saurait le choisir seul, mais nous l'écrirons toujours : la commande montre ainsi où elle s'exécute, et c'est la même que dans l'intégration continue.
 
 En plus des tests unitaires, le test `image.same_as_reference` dessine une image avec une graine fixe et vérifie qu'elle est identique, pixel par pixel, à `tests/data/reference.png`. C'est un test de non-régression : il échoue dès qu'une modification du code change le dessin. Si le changement est voulu, régénérez la référence avec la commande indiquée en tête de `tests/test_image.cpp`.
 

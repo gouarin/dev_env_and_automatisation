@@ -53,7 +53,7 @@ Vous devriez être en mesure d'ouvrir une pull request à partir de cette branch
 Si tout s'est bien passé, ajoutez l'étape suivante
 
 ```yaml
-- run: pixi run test
+- run: pixi run -e test test
 ```
 
 Ajoutez ces changements dans la pull request : il suffit de commiter ces changements localement et de les pousser.

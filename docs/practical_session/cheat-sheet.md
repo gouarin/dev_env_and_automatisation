@@ -25,7 +25,8 @@ Cette page regroupe les commandes dont vous aurez besoin tout au long de la mise
 | --- | --- |
 | `pixi install` | Installe l'environnement par défaut décrit par `pixi.toml` et `pixi.lock` |
 | `pixi install -e test` | Installe l'environnement `test` |
-| `pixi run <tâche>` | Lance une tâche, par exemple `pixi run test` |
+| `pixi run <tâche>` | Lance une tâche de l'environnement par défaut, par exemple `pixi run start` |
+| `pixi run -e test test` | Lance la tâche `test` dans l'environnement `test` |
 | `pixi run -e lint <commande>` | Lance une commande dans l'environnement `lint` |
 | `pixi shell -e lint` | Ouvre un shell dans l'environnement `lint` (`exit` pour en sortir) |
 | `pixi task list` | Liste les tâches disponibles |
@@ -72,7 +73,7 @@ Les hooks pre-commit sont communs à tous les worktrees, mais ils appellent pre-
 Dans le worktree, on travaille comme d'habitude
 
 ```bash
-pixi run test
+pixi run -e test test
 git add .pre-commit-config.yaml pixi.toml pixi.lock
 git commit -m "ci: add pre-commit"
 git push -u origin add-pre-commit

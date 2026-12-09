@@ -55,10 +55,10 @@ def test_material_not_copied_in_chapters() -> None:
 
 
 def test_material_step2_workflow_replayed() -> None:
-    """The `step2` job of replay.yml runs `pixi run test`: the step 2 workflow must run the same command."""
+    """The `step2` job of replay.yml runs `pixi run -e test test`: the step 2 workflow must run the same command."""
     workflow = (step_dir("2.first-action/solution") / ".github/workflows/ci.yml").read_text()
     runs = [line.split("run:", 1)[1].strip() for line in workflow.splitlines() if line.strip().startswith(("run:", "- run:"))]
-    assert runs == ["pixi run test"], f"update the step2 job of .github/workflows/replay.yml: the workflow runs {runs}"
+    assert runs == ["pixi run -e test test"], f"update the step2 job of .github/workflows/replay.yml: the workflow runs {runs}"
 
 
 def test_pages_without_myst_directives() -> None:

@@ -188,7 +188,7 @@ pixi run -e lint cppcheck --version
 pixi shell -e doc
 ```
 
-Une tâche définie dans une feature n'existe que dans les environnements qui l'incluent. Quand un seul environnement la propose, pixi le choisit tout seul : `pixi run test` s'exécute dans l'environnement `test`.
+Une tâche définie dans une feature n'existe que dans les environnements qui l'incluent. Quand un seul environnement la propose, pixi le choisit tout seul : `pixi run test` s'exécute dans l'environnement `test`. Dans ce cours, nous préciserons tout de même l'environnement (`pixi run -e test test`) pour qu'il soit toujours visible dans la commande.
 
 ::: tip
 Tout cela peut aussi se faire en ligne de commande

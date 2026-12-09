@@ -20,4 +20,4 @@ jobs:
                   environments: test
                   cache: true
 
-            - run: pixi run test
+            - run: pixi run -e test test

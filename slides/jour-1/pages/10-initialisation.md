@@ -55,7 +55,7 @@ Le C++ n'est pas le sujet. Les participants ne l'écrivent pas ; ils corrigeront
 - Un dépôt `splinart-cpp` sur GitHub, `main` protégée, squash merge activé.
 - Un `pixi.toml` dont l'environnement par défaut sert à compiler et lancer : `configure`, `build`, `start`.
 - Un environnement `test` avec `gtest` et les tâches `configure_test`, `build_test`, `test`.
-- `pixi run test` passe.
+- `pixi run -e test test` passe.
 
 ---
 
