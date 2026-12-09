@@ -79,7 +79,11 @@ Les skills vivent dans `.agents/skills/`, et `.claude/skills` est un lien vers c
 
 ## La démonstration
 
-La vidéo montre un agent, Claude Code, qui corrige un bug et ouvre une pull request sur un petit projet Python qui suit le cadre de l'atelier, avec la couche agentique. Elle dure 3 minutes, sans son, avec des sous-titres.
+La vidéo montre un agent, Claude Code, qui corrige un bug et ouvre une pull request sur un petit projet Python qui suit le cadre de l'atelier. Le dépôt contient déjà `AGENTS.md`, les skills et les hooks du modèle : la vidéo montre ce qu'ils changent au travail de l'agent. Elle dure un peu plus de 3 minutes, sans son, avec des sous-titres.
+
+::: info `bypass permissions on`
+Cette mention, en rouge sous l'invite de Claude Code, revient tout au long de la vidéo. Dans le sandbox, les confirmations interactives de l'agent sont désactivées pour la démonstration. Ce réglage ne désactive ni les hooks du projet ni la protection GitHub : ce sont eux que la vidéo met à l'épreuve.
+:::
 
 <video controls preload="metadata" :poster="withBase('/videos/agents-demo-poster.webp')" :src="withBase('/videos/agents-demo.mp4#t=1')"></video>
 

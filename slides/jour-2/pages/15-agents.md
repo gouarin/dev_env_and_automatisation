@@ -35,7 +35,7 @@ hands-on-harness : une consigne de nettoyage écrite dans un skill y était suiv
 - Des hooks d'agent : pas de commit sur `main`, pas de `--no-verify`, pre-commit après chaque modification.
 - Le check `no-agent-signature`, à exiger dans la protection de `main`.
 
-<p class="dv-ref">Un modèle copier, pour tous les agents : <code>gouarin/dev-framework-with-ai</code></p>
+<p class="dv-ref">Un modèle copier, pour tous les agents : <code>gouarin/dev-framework-with-ai</code><br>Le dépôt de la vidéo contient déjà <code>AGENTS.md</code>, les skills et les hooks du modèle. Nous allons voir ce qu'ils changent au travail de l'agent.</p>
 
 <!--
 Un rôle, plusieurs agents : AGENTS.md est lu par Copilot, Codex, Cursor, OpenCode, Pi ; Claude Code le lit par un CLAUDE.md d'une ligne. Les skills suivent un format ouvert.
@@ -49,7 +49,9 @@ La logique est dans les tâches pixi : un humain, un agent et la CI lancent les 
 <video controls preload="metadata" style="display: block; margin: 0 auto; max-width: 100%; max-height: 470px" :poster="'../../videos/agents-demo-poster.webp'" :src="'../../videos/agents-demo.mp4#t=1'"></video>
 
 <!--
-3 min, sans son. Laisser tourner sans commenter : les sous-titres disent ce qui se passe, la pastille de couleur donne le niveau.
+3 min 10, sans son.
+« bypass permissions on », en rouge : dans le sandbox, les confirmations interactives sont désactivées pour la démonstration. Ni les hooks du projet ni la protection GitHub ne le sont.
+ Laisser tourner sans commenter : les sous-titres disent ce qui se passe, la pastille de couleur donne le niveau.
 L'agent refuse de committer sur main (consigne), le hook bloque quand on insiste (retour local) ; un commit signé passe avec --no-verify mais la CI et la protection bloquent la fusion, même en administrateur (garanti) ; puis le travail normal, de l'issue à la fusion par un humain.
 La vidéo est servie par le site : elle ne se lit pas avec slidev dev.
 -->

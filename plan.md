@@ -61,7 +61,7 @@ Une étape peut être coupée par une pause, le déjeuner ou la nuit : les parti
 | Bonus : le cadre et les agents | [gouarin/splinart-cpp#76](https://github.com/gouarin/splinart-cpp/pull/76) | checks `no-agent-signature` et CI exigés par la protection de `main`, sans contournement |
 
 - **Chapitre bonus.** `docs/practical_session/readme-templates.md` (readme, badges, formulaires d'issues, template de pull request) n'a pas de créneau. Il occupe ceux qui finissent le packaging en avance ; les autres le feront après l'atelier. Son introduction (`jour-2/14-readme-templates`) n'est présentée que si une partie du groupe y arrive avant la conclusion.
-- **Second chapitre bonus.** `docs/practical_session/agents.md` (le cadre et les agents de code) n'a pas de créneau non plus. Il range chaque règle en consigne, retour local ou garanti, applique le modèle `gouarin/dev-framework-with-ai` à `splinart-cpp` et montre la vidéo de démonstration de 3 min. Ses diapositives (`jour-2/15-agents`) peuvent se réduire à la vidéo, juste avant la conclusion.
+- **Second chapitre bonus.** `docs/practical_session/agents.md` (le cadre et les agents de code) n'a pas de créneau non plus. Il range chaque règle en consigne, retour local ou garanti, applique le modèle `gouarin/dev-framework-with-ai` à `splinart-cpp` et montre la vidéo de démonstration de 3 min 10. Ses diapositives (`jour-2/15-agents`) peuvent se réduire à la vidéo, juste avant la conclusion.
 - **Étape facultative.** Si le groupe a plus de 45 min de retard au début du jour 2, les travaux longs deviennent facultatifs : on présente quand même leur introduction (pourquoi, pièges), puis on passe au packaging. Les 1h15 libérées servent de tampon. Le packaging ne dépend pas des travaux longs.
 
 ## La figure du processus
