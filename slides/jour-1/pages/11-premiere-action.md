@@ -22,7 +22,7 @@ layout: figure
 
 - Votre machine ne teste qu'une configuration, avec les outils déjà installés.
 - Sur chaque pull request, un runner propre vérifie la compilation et les tests.
-- La matrice donne le même résultat pour Linux, macOS et Windows, visible par tous les relecteurs.
+- La matrice exécute les mêmes tests sous Linux, macOS et Windows, avec des résultats visibles par tous les relecteurs.
 
 ---
 

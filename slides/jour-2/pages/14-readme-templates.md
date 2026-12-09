@@ -42,7 +42,7 @@ Les templates d'abord : GitHub ne les lit que sur main. La pull request du readm
 - `.github/ISSUE_TEMPLATE/*.yml` : `name`, `description`, `body`.
 - `config.yml` : pas d'issue vierge, un lien vers la documentation.
 - Un label absent du dépôt n'est pas ajouté, sans message d'erreur.
-- `required` ne vaut que pour un dépôt public ; un formulaire invalide disparaît simplement.
+- `required` ne vaut que pour un dépôt public ; GitHub ne propose pas un formulaire invalide.
 
 <!--
 Labels d'un nouveau dépôt : bug, enhancement, question, documentation...

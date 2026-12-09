@@ -71,7 +71,7 @@ Protéger main dès maintenant : toutes les étapes suivantes passent par une pu
 
 ## Au-delà du C++, et rattrapage
 
-- Partout la même démarche : décrire les dépendances, verrouiller, nommer les commandes.
+- Dans les autres langages, on décrit aussi les dépendances, on verrouille les versions et on nomme les commandes.
 - En Python, les tâches deviennent `pytest` ou `python -m build`.
 
 <p class="dv-ref">Correction : <code>material/1.pixi/solution</code> et <code>material/0.initialization/required_files</code><br>Sur GitHub : créer <code>splinart-cpp</code>, protéger <code>main</code>, activer le squash merge.</p>
