@@ -34,9 +34,9 @@ Les hooks d'agent sont entre les deux. Ils s'exécutent hors du modèle, mais se
 | format du code | hook clang-format, rejoué en CI | aucun, la CI le rejoue |
 | titre de PR au format Conventional Commits | workflow `check-pr-title.yml` | aucun |
 | compilation, tests, cppcheck, documentation | workflows `ci.yml`, `doc.yml` | aucun si la CI est obligatoire |
-| pas de push sur `main` | rien : la protection de branche (un réglage du dépôt) n'est pas abordée dans le cours | push direct |
+| pas de push sur `main` | protection de la branche, réglée dans « Configurer son dépôt GitHub » | aucun si les administrateurs y sont soumis |
 
-La dernière colonne montre où un agent peut passer : tout ce qui ne vit que dans les hooks git locaux, et le push direct sur `main`. C'est la CI et la protection de branche qui ferment la porte ; la page bonus devra donc présenter la protection de branche, absente du cours aujourd'hui. La couche agentique ajoute peu de garanties ; elle ajoute surtout de la rapidité (l'agent voit l'erreur pendant qu'il travaille) et des procédures.
+La dernière colonne montre où un agent peut passer : tout ce qui ne vit que dans les hooks git locaux. C'est la CI et la protection de branche qui ferment la porte. La couche agentique ajoute peu de garanties ; elle ajoute surtout de la rapidité (l'agent voit l'erreur pendant qu'il travaille) et des procédures.
 
 ## Les couches
 
