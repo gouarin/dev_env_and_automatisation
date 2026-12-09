@@ -5,9 +5,9 @@ layout: default
 ## À l'issue de la formation
 
 - Décrire un environnement de développement commun à Linux, macOS et Windows.
-- Automatiser les vérifications répétitives pour consacrer la relecture au fond.
+- Automatiser les vérifications répétitives pour se consacrer à la relecture utile.
 - Construire et publier la documentation avec GitHub Actions.
-- Préparer une version et un paquet à partir de règles explicites, sans refaire chaque opération à la main.
+- Automatiser la distribution du logiciel.
 
 <!--
 9h30, 15 min pour tout l'accueil.
@@ -21,7 +21,7 @@ Se présenter en deux phrases, puis tour de table court : prénom, labo, langage
 - Le support est `splinart-cpp`, un petit code de generative art déjà écrit.
 - Vous n'avez pas à connaître le C++ : les seules modifications demandées seront des corrections ciblées, signalées par les outils d'analyse.
 - Chaque outil remplit un rôle : environnement, formatage, tests, CI, version, paquet.
-- La démarche reste la même d'un langage à l'autre ; les outils changent parfois.
+- La démarche reste la même d'un langage à l'autre. Seuls les outils changent.
 
 <!--
 Rassurer ceux qui ne font pas de C++ : on ne leur demandera pas de lire le code.
@@ -52,7 +52,7 @@ layout: two-cols
 
 ### Jour 1
 
-- Installation et figure du processus
+- Installation et présentation du processus
 - Tour d'horizon des outils
 - Initialisation du projet
 - Première action GitHub

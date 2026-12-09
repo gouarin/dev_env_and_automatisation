@@ -14,7 +14,7 @@ layout: figure
 
 - Votre dépôt a une `ci.yml` avec les tests sur trois systèmes.
 - pre-commit tourne en local, et en CI avec cppcheck avant les tests.
-- Pas fini ? Vous avez jusqu'à 10h10 pour terminer pre-commit.
+- Pas fini ? Vous avez encore un peu de temps pour terminer pre-commit.
 - Fini ? Commencez le chapitre documentation.
 
 <!--

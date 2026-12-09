@@ -4,7 +4,11 @@ layout: section
 
 # Conclusion
 
-25 min · cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/conclusion">conclusion</a>
+Cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/conclusion">conclusion</a>
+
+<!--
+17h05–17h30, 25 min, dont le tour de table.
+-->
 
 ---
 layout: figure
@@ -13,7 +17,7 @@ layout: figure
 <ProcessFigure />
 
 <!--
-17h05. La figure complète : tout ce qui est en place dans votre dépôt.
+La figure complète : tout ce qui est en place dans votre dépôt.
 Montrer gouarin/splinart-cpp, qui contient aussi les fichiers de communication.
 -->
 

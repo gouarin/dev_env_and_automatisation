@@ -4,7 +4,11 @@ layout: section
 
 # Le paquet conda
 
-1h05 · cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/packaging#packaging-conda">packaging conda</a>
+Cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/packaging#packaging-conda">packaging conda</a>
+
+<!--
+16h00–17h05, 1h05, dont 15 min d'introduction.
+-->
 
 ---
 layout: figure

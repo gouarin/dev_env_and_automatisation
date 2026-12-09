@@ -4,10 +4,10 @@ layout: section
 
 # Installation
 
-30 minutes, ensemble
+Ensemble, avant de commencer
 
 <!--
-9h45. Objectif : tout le monde lance `pixi run -e test test` avant 10h15, le téléchargement tourne pendant la suite.
+9h45–10h15, 30 min. Objectif : tout le monde lance la vérification commune avant 10h15, le téléchargement tourne pendant la suite.
 -->
 
 ---
@@ -43,14 +43,18 @@ Normalement vérifié avant la formation. Si un participant ne l'a pas fait, il 
 ## Vérification commune
 
 ```bash
-git clone https://github.com/gouarin/dev_env_and_automatisation
+pixi init verif
+cd verif
+pixi add cxx-compiler cmake ninja opencv
+pixi run cmake --version
 ```
 
-- Copiez `material/1.pixi/solution` dans un dossier temporaire, avec les fichiers de `material/0.initialization/required_files`.
-- Lancez `pixi run -e test test` dans ce dossier.
-- Le premier lancement télécharge OpenCV et le compilateur : laissez-le tourner pendant la suite.
+- Faites-le dans un dossier temporaire, en dehors du dépôt du cours.
+- Si la version de CMake s'affiche, pixi sait résoudre, télécharger et installer des paquets de conda-forge.
+- Le premier `pixi add` télécharge OpenCV et le compilateur : laissez-le tourner pendant la suite.
+- Les paquets restent dans le cache de pixi : l'étape 1 n'aura pas à les télécharger de nouveau.
 
 <!--
-Le dossier temporaire doit être en dehors du dépôt du cours.
+Pas de clone du dépôt ni de correction ici : les participants écrivent eux-mêmes le pixi.toml à l'étape 1.
 On ne regarde pas le résultat maintenant : on y revient avant la pause de 10h40.
 -->
