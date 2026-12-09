@@ -77,6 +77,7 @@ export default defineConfig({
           { text: 'Travaux longs', link: '/practical_session/long-work' },
           { text: 'Version et packaging', link: '/practical_session/packaging' },
           { text: 'Bonus : readme et templates', link: '/practical_session/readme-templates' },
+          { text: 'Bonus : le cadre et les agents', link: '/practical_session/agents' },
         ],
       },
       { text: 'Conclusion', link: '/conclusion' },
