@@ -45,7 +45,7 @@ Distinguer verrouillage (pixi.lock) et reproductibilité complète (Nix, Guix). 
 
 - `pixi.toml` décrit les dépendances, les plateformes et les tâches.
 - `pixi.lock` fixe les versions exactes, pour chaque plateforme.
-- Plusieurs environnements dans un même projet : `default`, `lint`, `doc`.
+- Plusieurs environnements dans un même projet : `default` pour utiliser le logiciel, `test`, `lint`, `doc` pour le développer.
 - `pixi run` lance une tâche, `pixi shell` ouvre un shell dans l'environnement.
 
 <!--

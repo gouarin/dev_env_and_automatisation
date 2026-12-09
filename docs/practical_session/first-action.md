@@ -59,6 +59,10 @@ Vous pourriez le faire à la main, mais il vous faut savoir comment différencie
 
 Recherchez s'il existe une action pour installer pixi et si oui, ajoutez cette étape à votre processus.
 
+::: tip
+Les tests vivent dans l'environnement `test`. Demandez à l'action de l'installer, et de le mettre en cache, avec son option `environments`.
+:::
+
 Vous devriez maintenant avoir une action qui construit et teste l'application sous ubuntu.
 
 ## Multi OS

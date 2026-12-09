@@ -38,7 +38,7 @@ layout: figure
 - Dans sa documentation, repérez comment elle exploite `pixi.lock` et comment activer le cache.
 
 <!--
-Notes formateur, ne pas projeter avant la recherche : la correction utilise actions/checkout, prefix-dev/setup-pixi avec cache: true, puis pixi run test.
+Notes formateur, ne pas projeter avant la recherche : la correction utilise actions/checkout, prefix-dev/setup-pixi avec environments: test et cache: true, puis pixi run test.
 Donner le nom de l'action uniquement pour débloquer.
 -->
 

@@ -138,6 +138,70 @@ pixi run configure
 
 Nous allons par la suite utiliser ces tâches pour décrire comment compiler le projet, comment réaliser les tests, la documentation, ...
 
+### Plusieurs environnements
+
+Toutes les personnes qui récupèrent le projet n'ont pas les mêmes besoins. Une personne qui veut seulement compiler et utiliser le logiciel n'a besoin ni du framework de tests, ni des outils d'analyse du code, ni de ceux qui génèrent la documentation. Avec un seul environnement, elle les installerait pourtant tous.
+
+pixi permet de découper l'environnement en deux notions :
+
+- une **feature** regroupe des dépendances, et éventuellement des tâches, autour d'un même usage : `test`, `lint`, `doc`... ;
+- un **environnement** est une combinaison de features. L'environnement `default` contient les dépendances de la section `[dependencies]`, et c'est celui qu'utilisent `pixi install` et `pixi run` quand on ne précise rien.
+
+En gardant dans `[dependencies]` le strict nécessaire pour compiler et lancer le logiciel, l'environnement par défaut reste léger. Chaque usage supplémentaire a son propre environnement
+
+```toml
+[dependencies]
+cxx-compiler = ">=2.0.0,<3"
+cmake = ">=4.4.5,<5"
+ninja = ">=1.13.2,<2"
+
+[feature.test.dependencies]
+gtest = ">=1.18.0,<2"
+
+[feature.test.tasks]
+test = "ctest --test-dir .build"
+
+[feature.lint.dependencies]
+cppcheck = ">=2.22.0,<3"
+
+[feature.doc.dependencies]
+doxygen = ">=1.18.0,<2"
+sphinx = ">=8.2,<9"
+
+[environments]
+default = { solve-group = "default" }
+test = { features = ["test"], solve-group = "default" }
+lint = { features = ["lint"], solve-group = "default" }
+doc = { features = ["doc"], no-default-feature = true }
+```
+
+- Les environnements `test` et `lint` contiennent les dépendances par défaut, plus celles de leur feature.
+- `no-default-feature = true` retire les dépendances par défaut : l'environnement `doc` n'a pas besoin du compilateur pour générer la documentation.
+- Le `solve-group` commun impose les mêmes versions dans tous les environnements du groupe : les tests et l'analyse portent sur les bibliothèques réellement utilisées pour compiler.
+
+On choisit l'environnement avec l'option `-e`
+
+```bash
+pixi install                 # environnement par défaut seulement
+pixi install -e test         # environnement de test
+pixi run -e lint cppcheck --version
+pixi shell -e doc
+```
+
+Une tâche définie dans une feature n'existe que dans les environnements qui l'incluent. Quand un seul environnement la propose, pixi le choisit tout seul : `pixi run test` s'exécute dans l'environnement `test`.
+
+::: tip
+Tout cela peut aussi se faire en ligne de commande
+
+```bash
+pixi add --feature test gtest
+pixi workspace environment add test --feature test --solve-group default
+pixi upgrade --feature test
+```
+
+Tant que l'environnement `test` n'existe pas, `pixi add --feature` écrit `"*"` comme version : `pixi upgrade` la remplace ensuite par un intervalle de versions. Pour plus de détails : [Multi environment](https://pixi.sh/latest/workspace/multi_environment/).
+:::
+
 ## Conclusion
 
 Le cadre mis en place ici permet à toute nouvelle personne souhaitant contribuer au projet de facilement être autonome et opérationnel grâce à l'installation d'un environnement de développement sur sa propre machine. La description des tâches possibles permet d'exécuter exactement le même processus que celui que vous avez mis en place et que vous utilisez à chaque changement. Le gain de temps est énorme et ce processus bien structuré et reproductible permet d'éviter le découragement des bonnes volontés.

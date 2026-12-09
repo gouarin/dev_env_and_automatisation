@@ -69,6 +69,7 @@ export default defineConfig({
       {
         text: 'Mise en pratique',
         items: [
+          { text: 'Aide-mémoire git et pixi', link: '/practical_session/cheat-sheet' },
           { text: 'Mise en place', link: '/practical_session/initialisation' },
           { text: 'Première action GitHub', link: '/practical_session/first-action' },
           { text: 'pre-commit, formatage et linter', link: '/practical_session/pre-commit' },

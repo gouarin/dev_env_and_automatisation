@@ -34,23 +34,24 @@ Nous allons créer à présent une nouvelle branche `add-pre-commit`.
 
 ### Un environnement pour l'analyse du code
 
-pre-commit, et `cppcheck` que nous verrons plus bas, ne servent ni à compiler ni à lancer `splinart-cpp`. Plutôt que de les ajouter à l'environnement de tout le projet, nous allons créer avec pixi un environnement réservé à l'analyse du code. Ajoutez à votre `pixi.toml`
+pre-commit, et `cppcheck` que nous verrons plus bas, ne servent ni à compiler ni à lancer `splinart-cpp`. Comme pour les tests, nous allons leur créer avec pixi un environnement réservé à l'analyse du code. Ajoutez à votre `pixi.toml`
 
 ```toml
 [feature.lint.dependencies]
 pre-commit = ">=4.7.0,<5"
 cppcheck = ">=2.22.0,<3"
+```
 
-[environments]
-default = { solve-group = "default" }
+et la ligne suivante dans la section `[environments]`
+
+```toml
 lint = { features = ["lint"], solve-group = "default" }
 ```
 
 puis lancez `pixi lock` pour mettre à jour `pixi.lock`.
 
-- Une *feature* regroupe des dépendances (ici `lint`). Elle n'est installée que dans les environnements qui la demandent.
-- L'environnement `lint` contient les dépendances du projet et celles de la feature `lint`. L'environnement `default` reste inchangé : c'est lui que `pixi run test` utilise.
-- Le `solve-group` commun impose les mêmes versions dans les deux environnements : les outils d'analyse voient exactement les bibliothèques utilisées pour compiler.
+- L'environnement `lint` contient les dépendances du projet et celles de la feature `lint`. Les environnements `default` et `test` restent inchangés.
+- Le `solve-group` commun impose les mêmes versions dans tous ces environnements : les outils d'analyse voient exactement les bibliothèques utilisées pour compiler.
 
 ::: tip
 Vous pouvez obtenir le même résultat en ligne de commande
@@ -58,8 +59,10 @@ Vous pouvez obtenir le même résultat en ligne de commande
 ```bash
 pixi add --feature lint pre-commit cppcheck
 pixi workspace environment add lint --feature lint --solve-group default
-pixi workspace environment add default --solve-group default --force
+pixi upgrade --feature lint
 ```
+
+Tant que l'environnement `lint` n'existe pas, `pixi add --feature` écrit `"*"` comme version : `pixi upgrade` remplace ensuite ces `"*"` par des intervalles de versions.
 :::
 
 Pour lancer une commande dans cet environnement, il suffit d'ajouter `-e lint`, par exemple `pixi run -e lint pre-commit --version`. Vous pouvez aussi ouvrir un shell dans cet environnement

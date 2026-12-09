@@ -53,7 +53,8 @@ Le C++ n'est pas le sujet. Les participants ne l'écrivent pas ; ils corrigeront
 ## À la fin de l'étape
 
 - Un dépôt `splinart-cpp` sur GitHub, `main` protégée, squash merge activé.
-- Un `pixi.toml` avec les dépendances et les tâches `configure`, `build`, `start`, `configure_test`, `build_test`, `test`.
+- Un `pixi.toml` dont l'environnement par défaut sert à compiler et lancer : `configure`, `build`, `start`.
+- Un environnement `test` avec `gtest` et les tâches `configure_test`, `build_test`, `test`.
 - `pixi run test` passe.
 
 ---
@@ -64,6 +65,7 @@ Le C++ n'est pas le sujet. Les participants ne l'écrivent pas ; ils corrigeront
 - Ajoutez `linux-64`, `osx-arm64` et `win-64` dès l'initialisation pour que `pixi.lock` couvre la future CI.
 - Le premier `pixi install` est long : lancez-le tôt.
 - Les tâches s'enchaînent avec `depends-on`, tout se construit dans `.build`.
+- `gtest` va dans la feature `test`, pas dans `[dependencies]`.
 - Commitez `pixi.toml` **et** `pixi.lock`.
 
 <!--

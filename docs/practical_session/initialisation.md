@@ -71,7 +71,9 @@ Vous devrez ensuite configurer votre dépôt GitHub comme indiqué dans [Configu
 
 ## Environnement de développement
 
-Vous allez maintenant décrire avec pixi tout ce qu'il faut pour compiler, lancer et tester `splinart-cpp`. Si vous avez besoin d'un rappel sur les commandes, relisez la section [pixi](../overview/environment.md#pixi).
+Vous allez maintenant décrire avec pixi tout ce qu'il faut pour compiler, lancer et tester `splinart-cpp`. Le projet ne contient pas encore de fichier `pixi.toml` : vous allez le construire étape par étape. Si vous avez besoin d'un rappel sur les commandes, relisez la section [pixi](../overview/environment.md#pixi) ou l'[aide-mémoire](cheat-sheet.md).
+
+### Créer le fichier `pixi.toml`
 
 Dans le répertoire du projet, initialisez pixi
 
@@ -79,35 +81,131 @@ Dans le répertoire du projet, initialisez pixi
 pixi init
 ```
 
-pixi crée un fichier `pixi.toml` qui ne contient que votre plateforme. L'intégration continue tournera plus tard sous Linux, macOS et Windows : ajoutez ces plateformes dès maintenant pour que le fichier `pixi.lock` les couvre aussi.
+pixi crée un fichier `pixi.toml` qui ressemble à celui-ci
+
+```toml
+[workspace]
+authors = ["Votre nom <votre@adresse.fr>"]
+channels = ["conda-forge"]
+name = "splinart-cpp"
+platforms = ["osx-arm64"]
+version = "0.1.0"
+
+[tasks]
+
+[dependencies]
+```
+
+- `[workspace]` décrit le projet. `channels` indique où pixi cherche les paquets : ici [conda-forge](https://conda-forge.org/). `platforms` ne contient que le système de votre machine.
+- `[tasks]` contiendra les commandes du projet. Elle est vide pour l'instant.
+- `[dependencies]` contiendra les paquets nécessaires. Elle est vide aussi.
+
+pixi a également ajouté le répertoire `.pixi` à `.gitignore`, et créé un fichier `.gitattributes` pour que GitHub n'affiche pas `pixi.lock` dans les différences.
+
+### Ajouter les plateformes
+
+L'intégration continue tournera plus tard sous Linux, macOS et Windows. Ajoutez ces plateformes dès maintenant pour que les dépendances soient résolues pour chacune d'elles
 
 ```bash
 pixi workspace platform add linux-64 osx-arm64 win-64
 ```
 
-Ajoutez ensuite les dépendances avec `pixi add`
+La ligne `platforms` du fichier `pixi.toml` contient maintenant ces trois plateformes, en plus de la vôtre si elle était différente.
 
-- pour compiler : `cxx-compiler`, `cmake` et `ninja` ;
-- pour le code : `xtensor`, `opencv` et `cli11` ;
-- pour les tests : `gtest`.
+### Ajouter les dépendances
 
-N'ajoutez rien d'autre pour l'instant. Les outils de formatage, d'analyse statique et de documentation viendront dans les chapitres qui en ont besoin, et chacun dans son propre environnement : celui-ci reste limité à ce qu'il faut pour compiler et tester.
+Pour compiler et lancer l'application, le projet a besoin
 
-Il reste à définir les tâches dans la section `[tasks]` de `pixi.toml`. Elles passent toutes par CMake avec le générateur Ninja et construisent dans le répertoire `.build`.
+- pour compiler : de `cxx-compiler`, `cmake` et `ninja` ;
+- pour le code : de `xtensor`, `opencv` et `cli11`.
 
-- `configure` configure le projet en mode `Release` ;
-- `build` configure puis compile ;
-- `start` compile puis lance l'exécutable `.build/splinart-cpp` ;
-- `configure_test` et `build_test` font la même chose avec l'option `-DBUILD_TESTS=ON` ;
-- `test` compile les tests puis lance `.build/tests/test_splinart`.
+Ajoutez-les en une seule commande
 
-::: tip
-Une tâche peut dépendre d'autres tâches grâce à `depends-on`. Par exemple
+```bash
+pixi add cxx-compiler cmake ninja xtensor opencv cli11
+```
+
+Cette commande fait trois choses :
+
+- elle écrit chaque paquet dans la section `[dependencies]`, avec un intervalle de versions compatibles, par exemple `cmake = ">=4.5.1,<5"` ;
+- elle crée le fichier `pixi.lock`, qui fixe la version exacte de chaque paquet pour chacune des plateformes ;
+- elle installe l'environnement dans le répertoire `.pixi` du projet.
+
+La première installation peut prendre quelques minutes : l'environnement occupe environ 2 Go, surtout à cause du compilateur et d'OpenCV. Pour vérifier que les outils viennent bien de l'environnement pixi, lancez
+
+```bash
+pixi run cmake --version
+```
+
+N'ajoutez rien d'autre à cet environnement : c'est l'environnement par défaut, celui qu'installe une personne qui veut seulement utiliser le logiciel. Les tests auront leur propre environnement un peu plus bas, et les outils de formatage, d'analyse statique et de documentation viendront dans les chapitres qui en ont besoin, chacun dans son environnement (voir [Plusieurs environnements](../overview/environment.md#plusieurs-environnements)).
+
+### Écrire les tâches
+
+Une tâche donne un nom court à une commande. Vous les écrivez directement dans la section `[tasks]` de `pixi.toml`, avec votre éditeur. Toutes les tâches passent par CMake avec le générateur Ninja et construisent dans le répertoire `.build`.
+
+Commencez par les deux commandes de base : configurer le projet en mode `Release`, puis compiler
+
+```toml
+[tasks]
+configure = "cmake -G Ninja -S . -B .build -DCMAKE_BUILD_TYPE=Release"
+build_ninja = "ninja -C .build"
+```
+
+Testez-les l'une après l'autre
+
+```bash
+pixi run configure
+pixi run build_ninja
+```
+
+Pour ne pas avoir à lancer les deux commandes à chaque fois, une tâche peut dépendre d'autres tâches grâce à `depends-on`. Elle peut alors n'avoir aucune commande propre, ou en lancer une une fois ses dépendances terminées. Ajoutez sous les deux lignes précédentes
 
 ```toml
 build = { depends-on = ["configure", "build_ninja"] }
+start = { cmd = ".build/splinart-cpp", depends-on = ["build"] }
+```
+
+`pixi run build` configure puis compile, et `pixi run start` fait de même avant de lancer l'exécutable.
+
+### Un environnement pour les tests
+
+Les tests ont besoin de `gtest`, qui ne sert pas à utiliser le logiciel. Plutôt que de l'ajouter à l'environnement par défaut, vous allez créer une *feature* `test` et un environnement `test` qui la contient. Ajoutez à la fin de `pixi.toml`
+
+```toml
+[feature.test.dependencies]
+gtest = ">=1.18.0,<2"
+
+[feature.test.tasks]
+
+[environments]
+default = { solve-group = "default" }
+test = { features = ["test"], solve-group = "default" }
+```
+
+- La feature `test` regroupe ce qui ne sert qu'aux tests : la dépendance `gtest`, et bientôt les tâches de test.
+- L'environnement `test` contient les dépendances par défaut, plus celles de la feature `test`.
+- Le `solve-group` commun impose les mêmes versions dans les deux environnements : les tests portent sur les bibliothèques utilisées pour compiler l'application.
+
+Il reste à écrire les tâches de test dans la section `[feature.test.tasks]`, sur le modèle de celles de `[tasks]` :
+
+- `configure_test`, qui configure avec les options `-DBUILD_TESTS=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo` ;
+- `build_test`, qui lance `configure_test` puis `build_ninja` ;
+- `test`, qui lance `build_test` puis l'exécutable `.build/tests/test_splinart`.
+
+`build_test` peut dépendre de `build_ninja` : les tâches de `[tasks]` existent dans tous les environnements qui contiennent les dépendances par défaut.
+
+::: details Solution
+```toml
+[feature.test.tasks]
+configure_test = "cmake -G Ninja -S . -B .build -DBUILD_TESTS=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo"
+build_test = { depends-on = ["configure_test", "build_ninja"] }
+test = { cmd = ".build/tests/test_splinart", depends-on = ["build_test"] }
 ```
 :::
+
+La commande `pixi task list` affiche toutes les tâches que vous avez définies.
+
+### Vérifier le résultat
 
 Pour vérifier que tout fonctionne, lancez l'application
 
@@ -127,9 +225,11 @@ Lancez ensuite les tests
 pixi run test
 ```
 
+La tâche `test` n'existe que dans l'environnement `test` : pixi le choisit tout seul, l'installe la première fois et met à jour `pixi.lock`.
+
 En plus des tests unitaires, le test `image.same_as_reference` dessine une image avec une graine fixe et vérifie qu'elle est identique, pixel par pixel, à `tests/data/reference.png`. C'est un test de non-régression : il échoue dès qu'une modification du code change le dessin. Si le changement est voulu, régénérez la référence avec la commande indiquée en tête de `tests/test_image.cpp`.
 
-Quand tout fonctionne, ajoutez `pixi.toml` et `pixi.lock` dans un commit et poussez-le sur votre dépôt.
+Quand tout fonctionne, ajoutez `pixi.toml`, `pixi.lock`, `.gitignore` et `.gitattributes` dans un commit et poussez-le sur votre dépôt.
 
 ::: info
 Une correction de cette étape se trouve dans le répertoire `material/1.pixi/solution`. Si vous êtes bloqué, vous pouvez copier ses deux fichiers dans votre projet.

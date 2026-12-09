@@ -38,7 +38,7 @@ def check_solution_ci(project: Path, branch: str = "replay") -> None:
     """
     if not (project / ".git").exists():
         git_init(project, branch)
-    run(["pixi", "install", "--locked", "-e", "default", "-e", "lint"], project)
+    run(["pixi", "install", "--locked", "-e", "default", "-e", "test", "-e", "lint"], project)
     run(PRE_COMMIT + ["--show-diff-on-failure"], project)
     run(["pixi", "run", "--locked", "test"], project)
     bash(CPPCHECK, project, "lint")
@@ -49,7 +49,7 @@ def test_step1_pixi(project: Path) -> None:
     overlay(step_dir("0.initialization/required_files"), project)
     overlay(step_dir("1.pixi/solution"), project)
 
-    run(["pixi", "install", "--locked"], project)
+    run(["pixi", "install", "--locked", "-e", "default", "-e", "test"], project)
     run(["pixi", "run", "--locked", "test"], project)
     run(["pixi", "run", "--locked", "build"], project)
 
@@ -74,7 +74,7 @@ def test_step3_learner(project: Path) -> None:
     git_commit(project, "format the code")
 
     # The chapter warns that cppcheck first finds an unused variable.
-    run(["pixi", "install", "--locked", "-e", "default", "-e", "lint"], project)
+    run(["pixi", "install", "--locked", "-e", "default", "-e", "test", "-e", "lint"], project)
     run(PRE_COMMIT + ["--show-diff-on-failure"], project)
     run(["pixi", "run", "--locked", "test"], project)
     result = bash(CPPCHECK, project, "lint", check=False)
