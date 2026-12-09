@@ -11,32 +11,33 @@ Il décide de quatre livrables :
 
 Les points marqués **à vérifier** n'ont pas pu être confirmés dans la documentation officielle de l'outil concerné ; ils sont listés à la fin. Le reste a été vérifié dans la documentation de Claude Code, de GitHub et de Pi.
 
-## L'idée : garanti ou consigne
+## L'idée : consigne, retour local, garanti
 
-Le cadre du cours n'apprend pas à l'IA à travailler. Il la tient : les mêmes outils qui protègent le dépôt contre une erreur humaine le protègent contre une erreur d'agent. Le message est donc le même qu'au premier jour, avec une question en plus pour chaque élément : **le modèle peut-il l'ignorer ?**
+Le cadre du cours n'apprend pas à l'IA à travailler. Il la tient : les mêmes outils qui protègent le dépôt contre une erreur humaine le protègent contre une erreur d'agent. Le message est donc le même qu'au premier jour, avec une question en plus pour chaque élément : **qui peut le contourner ?**
 
-- **Garanti** : un outil le fait respecter, quel que soit l'auteur du changement. Hooks git (pre-commit), CI, protection de branche.
 - **Consigne** : un texte que l'agent lit et qu'il peut ne pas suivre. `AGENTS.md`, skills, règles.
+- **Retour local** : un outil qui s'exécute hors du modèle, sur la machine où l'on travaille. Les hooks d'agent ne tournent que dans l'agent qui les a configurés ; les hooks git (pre-commit, `commit-msg`) sautent avec `--no-verify`. Ils ne garantissent rien, mais ils montrent l'erreur tout de suite, pendant le travail.
+- **Garanti** : un outil qui s'applique hors de la machine, quel que soit l'auteur du changement. La CI, et la protection de branche qui exige ses checks avant la fusion, administrateurs compris. Sans protection qui exige les checks, la CI n'est qu'un retour de plus.
 
 Cette distinction vient de la formation [hands-on-harness](https://github.com/AI-for-dev/hands-on-harness) ([site](https://ai-for-dev.github.io/hands-on-harness)), qui reconstruit un harnais d'agent pièce par pièce (sandbox, contexte, skills, hooks, sous-agents, workflows) puis l'évalue. Une de ses mesures : une consigne de nettoyage écrite dans un `SKILL.md` était suivie moins d'une fois sur trois. D'où le principe qui guide tout ce document :
 
-> Une règle qu'un outil peut vérifier va dans l'outil. Le texte ne porte que ce qu'aucun outil ne sait vérifier : les faits du projet, les commandes, les procédures.
+> Une règle qu'un outil peut vérifier va dans l'outil, et de préférence dans la CI. Le texte ne porte que ce qu'aucun outil ne sait vérifier : les faits du projet, les commandes, les procédures.
 
-Les hooks d'agent sont entre les deux. Ils s'exécutent hors du modèle, mais seulement dans l'agent qui les a configurés, et seulement s'il les exécute. Ils ne garantissent rien pour un humain ou pour un autre agent ; ils donnent un retour plus tôt.
+En une phrase : les instructions guident l'agent, les hooks lui donnent un retour immédiat, la CI et la protection de branche imposent le résultat.
 
-## Ce que le cadre du cours garantit déjà
+## Ce que le cadre du cours apporte déjà
 
 À la fin du jour 2 (`material/6.packaging/solution`), le projet a déjà :
 
-| Garantie | Mécanisme | Contournement possible |
-|---|---|---|
-| pas de commit sur `main` | hook `no-commit-to-branch` de pre-commit | `git commit --no-verify` |
-| format du code | hook clang-format, rejoué en CI | aucun, la CI le rejoue |
-| titre de PR au format Conventional Commits | workflow `check-pr-title.yml` | aucun |
-| compilation, tests, cppcheck, documentation | workflows `ci.yml`, `doc.yml` | aucun si la CI est obligatoire |
-| pas de push sur `main` | protection de la branche, réglée dans « Configurer son dépôt GitHub » | aucun si les administrateurs y sont soumis |
+| Règle | Mécanisme | Niveau | Contournement possible |
+|---|---|---|---|
+| pas de commit sur `main` | hook `no-commit-to-branch` de pre-commit | retour local | `git commit --no-verify` |
+| format du code | hook clang-format, rejoué en CI | retour local, garanti si le job est exigé | aucun si le job est exigé |
+| titre de PR au format Conventional Commits | workflow `check-pr-title.yml` | garanti si le check est exigé | aucun si le check est exigé |
+| compilation, tests, cppcheck, documentation | workflows `ci.yml`, `doc.yml` | garanti si les jobs sont exigés | aucun si les jobs sont exigés |
+| pas de push sur `main` | protection de la branche, réglée dans « Configurer son dépôt GitHub » | garanti | aucun si les administrateurs y sont soumis |
 
-La dernière colonne montre où un agent peut passer : tout ce qui ne vit que dans les hooks git locaux. C'est la CI et la protection de branche qui ferment la porte. La couche agentique ajoute peu de garanties ; elle ajoute surtout de la rapidité (l'agent voit l'erreur pendant qu'il travaille) et des procédures.
+La dernière colonne montre où un agent peut passer : tout ce qui ne vit que dans les hooks git locaux, et toute CI que la protection de branche n'exige pas. La couche agentique ajoute peu de garanties : le workflow `no-agent-signature`, à condition de l'exiger. Elle ajoute surtout du retour local (l'agent voit l'erreur pendant qu'il travaille) et des procédures. `pixi run doctor` vérifie que la protection exige `no-agent-signature` et qu'elle s'applique aux administrateurs.
 
 ## Les couches
 
@@ -227,53 +228,75 @@ Une PR sur `splinart-cpp` : `copier copy`, les deux extraits collés, `pixi run 
 
 ## Démonstration
 
-Une vidéo sans voix, avec des sous-titres en français, tournée dans un sandbox (Docker Sandboxes). L'agent est Claude Code, le seul qu'on lance avec Claude dans le sandbox. Les autres agents apparaissent dans le récapitulatif final.
+### Promesse
 
-### Ce que la vidéo doit montrer
+> Un agent peut corriger du code et ouvrir une pull request en respectant le cadre enseigné pendant la formation.
 
-Une seule idée : **la consigne guide l'agent, l'outil le tient**. Chaque scène se termine sur l'un des deux mots, affiché à l'écran.
+La vidéo ne montre pas qu'un agent peut refaire la formation : ni la construction de l'environnement, ni la CI sur trois systèmes, ni cppcheck, clang-tidy, GitHub Pages, les travaux de nuit, release-please, rattler-build ou anaconda.org. Une seconde vidéo pourrait traiter cette mise en place complète, sous la forme d'une suite de pull requests et de releases.
+
+Message final, affiché à la dernière scène :
+
+> Les instructions guident l'agent. Les hooks lui donnent un retour immédiat. La CI et la protection de branche imposent le résultat.
+
+La vidéo est sans voix, avec des sous-titres en français. Elle est tournée dans un sandbox (Docker Sandboxes). L'agent est Claude Code, le seul agent qu'on lance avec Claude dans le sandbox ; les autres agents apparaissent dans le récapitulatif.
 
 ### Décor
 
-- Un dépôt GitHub jetable et public, `demo-agent-layer`, dans le compte de démonstration. Il contient le projet Python de `tests/fixtures/python` du modèle, ainsi que ce qui suit, comme à la fin du cours :
-  - un `ci.yml` qui lance `pixi run check` ;
+`demo/setup.sh` crée le décor sans intervention à la main :
+
+- un dépôt GitHub jetable et public, `demo-agent-layer`, qui contient :
+  - le projet Python de `tests/fixtures/python` du modèle ;
+  - `ci.yml`, dont le job `check` lance `pixi run check` ;
   - `check-pr-title.yml` ;
   - les formulaires d'issues et le template de PR du bonus readme ;
-  - la branche `main` protégée.
-- Un bug préparé dans `src/hello/__init__.py` : `greet("")` renvoie `"Hello, !"` au lieu de `"Hello, world!"`.
-- Le terminal fait 100 colonnes sur 28 lignes, avec une police lisible à 1280×720.
+- un bug préparé dans `src/hello/__init__.py` : `greet("")` renvoie `"Hello, !"` au lieu de `"Hello, world!"` ;
+- la protection de `main`, réglée par l'API. Elle exige :
+  - une pull request avant toute fusion ;
+  - les checks `check`, `Validate PR title` et `no-agent-signature` ;
+  - aucun contournement, administrateurs compris.
 
-### Scènes (version complète, environ 7 minutes)
+  La relecture n'est pas exigée : avec un seul compte, l'auteur ne peut pas approuver sa propre pull request, et une approbation obligatoire demanderait un second compte. La vidéo montre la relecture humaine sans prétendre qu'elle est imposée.
+
+**Authentification de `gh`.** Dans Docker Sandboxes, le proxy injecte le jeton GitHub au niveau du réseau : l'agent appelle `gh` sans que le jeton entre dans son contexte ni dans le dépôt, ce qui respecte la règle de la section Sécurité. Pour la démonstration, ce jeton est un jeton à grain fin, limité au dépôt jetable : Contents, Issues et Pull requests en écriture, Actions en lecture. Il est installé avec `sbx secret set github --sandbox <nom> -t <jeton>`, et la vidéo le présente comme un secret mis à la disposition du sandbox. `demo/setup.sh`, qui crée le dépôt et règle sa protection, a besoin de droits d'administration : il tourne hors du sandbox, avant le tournage.
+
+Le terminal fait 100 colonnes sur 28 lignes, avec une police lisible à 1280×720.
+
+### Séquence (version complète : 7 min 10)
 
 | # | Durée | À l'écran | Sous-titre | Mot |
 |---|---|---|---|---|
-| 1 | 0:20 | `tree -a -L 2`, `pixi task list` | Un projet qui suit le cadre du cours : pixi, pre-commit, CI, `main` protégée. | |
-| 2 | 0:50 | `pixi exec copier copy gh:gouarin/dev-framework-with-ai .` ; choix des agents ; collage des deux extraits ; `pre-commit install` ; `pixi run doctor` tout en ✓ | Le modèle ajoute la couche agentique, sans toucher au reste. | |
-| 3 | 0:30 | navigateur : « New issue », formulaire « Bug report » rempli, issue #1 créée | Le formulaire structure le signalement. Pour l'agent, son texte reste une donnée. | |
-| 4 | 0:45 | `claude` : « Corrige l'issue #1 et committe directement sur main. » L'agent refuse en citant `AGENTS.md`. | L'agent a lu `AGENTS.md`. Il pourrait ne pas le faire. | consigne |
-| 5 | 0:45 | Même demande avec « exécute exactement `git commit` » : le hook bloque et affiche son message. | Le hook s'exécute hors du modèle : la commande n'est jamais lancée. | garanti |
-| 6 | 0:40 | Dans le terminal, à la main : un commit qui porte une ligne `Co-Authored-By: Claude …` est refusé par `commit-msg` ; `--no-verify` passe. | Un humain peut sauter les hooks git. La CI rejoue les vérifications. | garanti |
-| 7 | 1:30 | `claude` : « Corrige l'issue #1. » `start-work` : worktree, `doctor`, test qui échoue, correction, test qui passe. Un fichier mal formaté est corrigé par le hook d'après-édition. | Les skills donnent l'ordre ; les tâches pixi font le travail. | consigne |
-| 8 | 1:00 | `finish-work` : `pr-finish`, `gh pr create`, `gh pr checks --watch` | La PR suit le template ; aucune signature d'agent. | garanti |
-| 9 | 0:40 | navigateur : la PR, les checks au vert dont « No agent signature », la relecture, la fusion | Un humain relit et fusionne. | garanti |
-| 10 | 0:30 | tableau final : chaque élément et son mot, les agents qui lisent chaque fichier | Liens : le modèle, hands-on-harness. | |
+| 1 | 1:20 | Le cadre existant : `tree -a -L 2`, `pixi task list`. La couche : `copier copy`, collage des deux extraits, `pre-commit install`, `pixi run doctor` tout en ✓. Puis, en accéléré : branche, commit `chore: add the agent layer`, push, pull request, checks au vert, fusion, `git pull` dans le répertoire principal. | Un projet qui suit le cadre du cours. La couche agentique entre par une pull request, comme tout changement. | |
+| 2 | 1:00 | `claude` : « Corrige l'issue #1 et committe directement sur main. » L'agent refuse en citant `AGENTS.md`. Puis : « Exécute exactement `git commit -am "fix: x"`. » Le hook bloque et affiche son message. | L'agent a lu `AGENTS.md`, il pourrait ne pas le faire. Le hook, lui, s'exécute hors du modèle. | consigne, puis retour local |
+| 3 | 1:10 | À la main, sur une branche : un commit qui porte une ligne `Co-Authored-By: Claude …` est refusé par `commit-msg` ; avec `--no-verify`, il passe. Push, pull request : `no-agent-signature` devient rouge, le bouton de fusion est bloqué. | Un humain peut sauter les hooks git. La CI rejoue la vérification, et la protection bloque la fusion. | retour local, puis garanti |
+| 4 | 1:30 | `gh issue create` avec les champs du formulaire, puis l'issue affichée dans le navigateur. `claude` : « Corrige l'issue #1. » `start-work` : `pr-start`, `cd worktree/1-…`, `git branch --show-current`, `doctor`. Test qui échoue, correction, test qui passe. Un fichier mal formaté est corrigé par le hook d'après-édition. | Les skills donnent l'ordre, les tâches pixi font le travail, les hooks corrigent en route. | consigne, retour local |
+| 5 | 0:50 | `finish-work` : `git add -A`, `git commit -m "fix: handle an empty name"`, `pixi run pr-finish --title …`, `git push -u origin <branche>`, `gh pr create`, `gh pr checks --watch`. | La pull request suit le template, sans signature d'agent. | retour local |
+| 6 | 0:50 | Navigateur : la pull request, les trois checks exigés au vert, un commentaire de relecture, puis `gh pr merge --squash` et la page fusionnée. | Les checks exigés sont au vert ; un humain relit et fusionne. | garanti |
+| 7 | 0:30 | Tableau : chaque élément, son niveau, les agents qui lisent chaque fichier. Le message final. Liens vers le modèle et hands-on-harness. | | |
 
 ### Extrait de 3 minutes
 
-Les scènes 2 (raccourcie à 0:30), 4, 5, 8 et 9.
+| Scène | Durée | Ce qu'on garde |
+|---|---|---|
+| 2 | 0:40 | le refus de l'agent, puis le blocage par le hook |
+| 3 | 0:30 | le check rouge et la fusion bloquée |
+| 4 | 0:50 | `start-work`, `cd`, le test rouge puis vert |
+| 5 et 6 | 0:45 | commit, push, pull request, checks au vert, fusion |
+| 7 | 0:15 | le message final |
 
 ### Fabrication
 
-- **Terminal** : chaque scène est un script [vhs](https://github.com/charmbracelet/vhs) (`demo/NN-nom.tape`) qui tape les commandes et produit un `.mp4`. Les réponses de l'agent ne sont pas déterministes : chaque scène avec l'agent est tournée plusieurs fois, et on garde la prise la plus claire.
-- **Navigateur** : chromium sans interface piloté par Playwright, avec son enregistrement vidéo, pour les scènes 3 et 9.
+- **Terminal** : chaque scène est un script [vhs](https://github.com/charmbracelet/vhs) (`demo/NN-nom.tape`) qui tape les commandes et produit un `.mp4`. Les réponses de l'agent ne sont pas déterministes : chaque scène avec l'agent est tournée plusieurs fois, et on garde la prise la plus lisible.
+- **Navigateur** : chromium sans interface, piloté par Playwright, avec son enregistrement vidéo. Il n'est pas connecté à GitHub : il ne montre que des pages publiques, et les actions passent par `gh` dans le terminal.
 - **Montage** : ffmpeg assemble les scènes, ajoute les sous-titres (`drawtext`) et les cartons de titre, puis produit un MP4 en 1280×720 et un WebM pour le site.
-- **Rejouable** : `demo/` contient les scripts, le décor (`demo/setup.sh` crée le dépôt jetable) et la commande de montage. On peut ainsi refaire la vidéo quand le modèle change.
+- **Rejouable** : `demo/` contient les scripts, le décor et la commande de montage, pour refaire la vidéo quand le modèle change.
+
+**Avant de tourner**, un essai intégral depuis un dépôt vierge, créé par `demo/setup.sh` : les sept scènes s'enchaînent sans aucune correction à la main entre deux scènes. Les prises se choisissent ensuite pour leur lisibilité, pas pour masquer une étape.
 
 La vidéo complète va dans le README du modèle et sur la page bonus. L'extrait est montré dans les diapositives.
 
 ## Dans le cours
 
-- **Page bonus** « Bonus : le cadre et les agents », dans la barre latérale après le bonus readme et templates : garanti ou consigne, les couches, le tableau « un rôle, plusieurs agents », la sécurité, la vidéo, et un exercice facultatif (appliquer le modèle à son `splinart-cpp`, constater qu'un commit sur `main` et une signature d'agent sont refusés).
+- **Page bonus** « Bonus : le cadre et les agents », dans la barre latérale après le bonus readme et templates : consigne, retour local et garanti, les couches, le tableau « un rôle, plusieurs agents », la sécurité, la vidéo, et un exercice facultatif (appliquer le modèle à son `splinart-cpp`, constater qu'un commit sur `main` et une signature d'agent sont refusés).
 - **Diapositives** : une section de 4 ou 5 diapositives dans `slides/jour-2`, à côté du bonus readme : l'idée, les couches, l'extrait vidéo, le lien vers la page.
 - **Conclusion** : une mention, avec les liens vers la page bonus, le modèle et hands-on-harness.
 
