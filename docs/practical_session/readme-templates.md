@@ -15,7 +15,7 @@
 
 Ce chapitre est un bonus : il n'a pas de créneau dans l'atelier. Faites-le si vous avez fini le packaging en avance, ou plus tard sur votre projet.
 
-Votre dépôt teste, documente, publie des versions et des paquets. Mais une personne qui arrive sur sa page GitHub ne voit encore qu'un readme qui contient une ligne, `# splinart-cpp`. Et si elle trouve un bug, rien ne lui dit ce dont vous avez besoin pour le reproduire. Le [tour d'horizon sur la communication](../overview/communication.md) explique pourquoi ces documents comptent ; nous allons ici écrire les deux premiers que voit une personne extérieure : le readme et les templates d'issues et de pull requests.
+Votre dépôt teste, documente, publie des versions et des paquets. Mais une personne qui arrive sur sa page GitHub ne voit encore qu'un readme qui contient une ligne, `# splinart-cpp`. Et si elle trouve un bug, rien ne lui dit ce dont vous avez besoin pour le reproduire. Le [tour d'horizon sur la communication](../overview/communication.md) explique pourquoi ces documents sont importants ; nous allons ici écrire les deux premiers que voit une personne extérieure : le readme et les templates d'issues et de pull requests.
 
 ::: info Avant de commencer
 La dernière pull request du packaging doit être fusionnée. Depuis la racine de votre dépôt, qui reste sur `main`, supprimez le dernier worktree du packaging (remplacez `<branche>` par son nom), mettez `main` à jour et créez celui de ce chapitre (voir l'[aide-mémoire](cheat-sheet.md#travailler-dans-un-worktree))
