@@ -14,7 +14,7 @@ Si vous avez apprécié le contenu de ce document, n'hésitez pas à mettre une 
 
 Le readme et les templates d'issues et de pull requests font l'objet d'un [chapitre bonus](practical_session/readme-templates.md), à faire en fin d'atelier si vous avez du temps, ou sur votre projet. Nous n'avons en revanche pas passé de temps sur les fichiers comme `CONTRIBUTING.md` ou `CODE_OF_CONDUCT.md`. Si vous pensez que c'est utile, faites-le savoir.
 
-Un second [chapitre bonus](practical_session/agents.md) explique comment utiliser un agent de code en conservant le cadre mis en place pendant l'atelier. Il présente le prompt, le contexte et les outils, range chaque règle selon qui peut la contourner, puis configure votre projet avec le modèle [dev-framework-with-ai](https://github.com/gouarin/dev-framework-with-ai), et montre en vidéo un agent qui corrige un bug en respectant le cadre. La formation [hands-on-harness](https://ai-for-dev.github.io/hands-on-harness) va plus loin sur la construction d'un harnais d'agent.
+Un second [chapitre bonus](practical_session/agents.md) montre comment travailler avec un agent de code sans abandonner les pratiques mises en place pendant l'atelier. Après un exemple de demande, il distingue les consignes, les contrôles locaux et les checks exigés par GitHub. Le modèle [dev-framework-with-ai](https://github.com/gouarin/dev-framework-with-ai) permet de configurer votre projet, et une vidéo montre un agent qui corrige un bug en suivant ce cadre. La formation [hands-on-harness](https://ai-for-dev.github.io/hands-on-harness) va plus loin sur la construction d'un harnais d'agent.
 
 Mais, sachez que tous ces éléments ainsi que ceux trouvés dans l'atelier sont tous dans un répertoire qui montre le projet dans son état final
 
