@@ -10,7 +10,7 @@
 - Mettre des dépendances entre ces travaux
 :::
 
-Vous avez réussi à faire tourner les tests de votre application sur plusieurs OS en vous appuyant sur pixi. C'est chouette !!
+Vous avez réussi à faire tourner les tests de votre application sur plusieurs OS en vous appuyant sur pixi.
 
 Mais, avez-vous eu la curiosité de regarder le code ? C'est une catastrophe : rien est indenté pareil, les noms des fonctions ne suivent aucune nomenclature. Si nous laissons les choses en l'état, tout le monde va y aller de sa petite touche et vous n'aurez plus jamais envie d'aller y jeter un œil. Heureusement, il y a quelques commentaires.
 
@@ -77,7 +77,7 @@ N'oubliez pas de commiter les fichiers `pixi.toml` et `pixi.lock` : c'est cet en
 
 Ajoutez le fichier `.pre-commit-config.yaml` comme indiqué [ici](../overview/pre-commit.md#pre_commit_target).
 
-Il vous faut également ajouter le fichier `.clang-format` qui définit les règles de formatage qui se trouve dans le répertoire `material/3.pre-commit/required_files`.
+Le dernier hook de ce fichier lance [clang-format](https://clang.llvm.org/docs/ClangFormat.html) sur les fichiers `.hpp` et `.cpp`. Il lit ses règles dans un fichier `.clang-format` à la racine du dépôt : copiez celui du répertoire `material/3.pre-commit/required_files`. Vous n'avez pas à ajouter clang-format à `pixi.toml` : pre-commit l'installe lui-même, dans la version fixée par `rev`.
 
 Exécutez l'initialisation des **hooks** à l'aide de la ligne de commande
 
@@ -93,7 +93,9 @@ Exécutez maintenant les vérifications sur l'ensemble des répertoires et regar
 pixi run -e lint pre-commit run --all-files
 ```
 
-Vous pouvez pousser les changements. Nous souhaitons à présent que cette erreur ne se reproduise pas. Pour cela, ajoutez un travail dans le fichier `ci.yml` qui met en place le pre-commit et qui vérifie que ce qui est modifié vérifie bien les règles établies.
+Le premier passage échoue : clang-format a réindenté tout le code de `splinart-cpp`. Regardez ce qu'il a changé avec `git diff`, puis relancez la commande : elle passe. Commitez ce code reformaté et poussez les changements.
+
+Nous souhaitons à présent qu'un code mal formaté ne puisse plus arriver sur `main`. Pour cela, ajoutez un travail dans le fichier `ci.yml` qui met en place le pre-commit et qui vérifie que ce qui est modifié vérifie bien les règles établies.
 
 ::: tip Conseil
 Regardez dans le MarketPlace et il ne sera pas nécessaire pour ce travail de l'exécuter sur plein d'OS : un seul suffit.
