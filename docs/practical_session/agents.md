@@ -5,103 +5,133 @@ import { withBase } from 'vitepress'
 # Bonus : le cadre et les agents
 
 ::: tip Objectifs de cette partie
-- Classer chaque règle du projet selon qui peut la contourner
-- Comprendre ce qu'un agent de code lit, ce qui l'arrête et ce qui s'impose à lui
-- Ajouter une couche agentique à votre `splinart-cpp` et vérifier qu'elle tient
+- Comprendre comment un agent de code lit le projet et agit sur les fichiers
+- Rédiger une demande qui donne à l'agent un objectif et des critères de réussite
+- Distinguer les consignes, les vérifications locales et les contrôles imposés par GitHub
+- Configurer les agents sur votre `splinart-cpp` et vérifier que les contrôles répondent à vos attentes
 :::
 
 ::: info Notions abordées
+- Le prompt, le contexte et les outils d'un agent de code
 - `AGENTS.md`, les skills et les hooks d'agent
 - Les checks exigés par la protection de branche, administrateurs compris
 - Le modèle copier [`gouarin/dev-framework-with-ai`](https://github.com/gouarin/dev-framework-with-ai)
 :::
 
-Ce chapitre est un bonus : il n'a pas de créneau dans l'atelier. Il suppose que le packaging est terminé.
+Ce chapitre est un bonus : il n'a pas de créneau dans l'atelier. Il suppose que le packaging est terminé. L'exercice de configuration ne demande aucun agent ; si vous en utilisez un, vous pourrez ensuite lui confier une petite modification.
 
-Une partie du code est désormais écrite par des agents : Claude Code, Copilot, Codex, Cursor... Ils créent des branches, committent et ouvrent des pull requests. Le cadre construit pendant l'atelier ne leur apprend pas à travailler, mais il les tient : les outils qui protègent le dépôt contre une erreur humaine le protègent aussi contre une erreur d'agent. Il suffit de poser une question de plus sur chaque règle : **qui peut la contourner ?**
+Pendant l'atelier, nous avons mis en place une façon de travailler : une branche et un worktree par changement, des commandes pixi communes, des vérifications avec pre-commit, puis une pull request relue avant la fusion. Ces étapes restent les mêmes lorsqu'un agent écrit une partie du code. Nous allons voir comment lui transmettre les consignes utiles et quels contrôles doivent rester indépendants de lui.
 
-## Consigne, retour local, garanti
+## Prompt, contexte et outils
 
-Chaque règle d'un projet se range dans l'un de ces trois niveaux.
+Un agent de code associe un modèle de langage à un programme qui lui donne accès à des outils. Claude Code, Copilot, Codex, Cursor et Pi sont des exemples de tels agents.
 
-- **Consigne** : un texte que l'agent lit et qu'il peut ne pas suivre. `AGENTS.md`, les skills, les fichiers de règles.
-- **Retour local** : un outil qui s'exécute hors du modèle, sur la machine où l'on travaille. Les hooks d'agent ne tournent que dans l'agent qui les a configurés ; les hooks git, ceux de pre-commit compris, sautent avec `git commit --no-verify`. Ils ne garantissent rien, mais ils montrent l'erreur tout de suite.
-- **Garanti** : un outil qui s'applique hors de la machine, quel que soit l'auteur du changement. La CI, et la protection de branche qui exige ses checks avant la fusion, administrateurs compris. Sans cette protection, la CI n'est qu'un retour de plus.
+Vous commencez par écrire une demande, appelée **prompt**. Le programme de l'agent transmet au modèle cette demande, des instructions et les informations déjà recueillies sur le projet. L'ensemble constitue le **contexte** de la conversation.
 
-Cette distinction vient de la formation [hands-on-harness](https://ai-for-dev.github.io/hands-on-harness), qui reconstruit un harnais d'agent pièce par pièce puis le mesure. Une consigne de nettoyage écrite dans un skill y était suivie moins d'une fois sur trois. D'où la règle que suit ce chapitre :
+Le modèle peut répondre par du texte ou demander l'utilisation d'un outil : lire un fichier, rechercher un symbole, modifier du code ou exécuter une commande. C'est le programme de l'agent qui exécute l'outil, avec les permissions que vous lui avez données, puis ajoute le résultat au contexte. Le modèle peut ainsi lire un test, proposer une correction, lancer la compilation et utiliser le message d'erreur pour faire une nouvelle modification.
 
-> Une règle qu'un outil peut vérifier va dans l'outil, et de préférence dans la CI. Le texte ne porte que ce qu'aucun outil ne sait vérifier : les faits du projet, les commandes, les procédures.
+Un agent ne connaît donc pas automatiquement tout votre dépôt. Il travaille avec ce qui a été chargé dans son contexte et ce qu'il lit pendant la conversation. Il peut aussi mal comprendre la demande, passer à côté d'un fichier important ou ne pas respecter une consigne. Deux exécutions de la même demande peuvent donner des solutions différentes. Le code produit doit être testé et relu comme n'importe quelle autre contribution.
 
-## Ce que votre dépôt fait déjà
+## Faire une demande utile
 
-À la fin du packaging, votre `splinart-cpp` a déjà ces règles :
+Une demande comme « Améliore splinart-cpp » laisse trop de décisions à l'agent. Donnez-lui plutôt :
 
-| Règle | Mécanisme | Niveau |
+- le problème à résoudre et le résultat attendu ;
+- les fichiers ou l'issue concernés, si vous les connaissez ;
+- les limites à respecter, par exemple ne pas ajouter de dépendance ;
+- les commandes qui permettront de vérifier le résultat.
+
+Voici une demande possible pour une petite correction sur `splinart-cpp`
+
+```text
+Travaille sur l'issue #<numéro> dans le worktree courant.
+Reproduis d'abord le problème avec un test.
+Fais la plus petite modification qui le corrige, sans ajouter de dépendance.
+Lance ensuite pixi run -e test test et pixi run -e lint pre-commit run --all-files.
+Termine par un résumé des changements et des commandes exécutées.
+```
+
+Le découpage reste identique à celui de l'atelier : un sujet par branche, avec un changement assez petit pour être relu. Demandez à l'agent de travailler dans un worktree, jamais directement sur `main`. Avant de valider son travail, regardez `git diff`, relisez les tests ajoutés et vérifiez vous-même les résultats annoncés. Si la première réponse ne convient pas, précisez le résultat attendu ou repartez d'un contexte propre avec une demande plus courte.
+
+Les tests qui passent ne suffisent pas toujours : l'agent peut avoir modifié un test pour faire disparaître un échec ou corrigé autre chose que le problème demandé. La revue de la pull request garde donc tout son intérêt.
+
+## Donner les consignes du projet
+
+Répéter toutes les commandes dans chaque prompt devient vite fastidieux. Le fichier `AGENTS.md`, placé à la racine du dépôt, contient les consignes communes aux conversations : comment lancer les tests, comment créer une branche, quelles tâches pixi utiliser et ce qu'il ne faut pas faire. De nombreux agents le chargent au démarrage ; Claude Code peut l'importer depuis `CLAUDE.md`.
+
+Ce fichier doit rester court et propre au projet. Il n'a pas besoin de recopier la documentation ni toutes les règles de style C++ : `.clang-format` définit déjà le formatage et pre-commit l'applique. Une consigne n'apporte quelque chose que si elle donne une information utile que l'agent ne peut pas déduire directement des outils.
+
+Un **skill** décrit une procédure pour un type de tâche particulier. Par exemple, `start-work` explique comment préparer une branche et son worktree, tandis que `finish-work` décrit les vérifications avant une pull request. L'agent charge le skill lorsque la tâche correspond à sa description, au lieu de recevoir toutes les procédures dans chaque conversation. Les commandes restent dans les tâches pixi : le skill indique quand les lancer, il ne remplace pas leur implémentation.
+
+Un **hook d'agent** est différent d'un hook git. Le programme de l'agent lance une commande avant ou après un outil. Il peut ainsi refuser `git commit --no-verify`, ou exécuter pre-commit après une modification pour montrer immédiatement l'erreur à l'agent. Ce contrôle est exécuté par le programme, pas décidé par le modèle. En revanche, il ne concerne que l'agent dans lequel il est configuré : un autre agent ou une commande lancée directement dans votre terminal ne passera pas par ce hook.
+
+## Ce qui guide et ce qui bloque
+
+Nous retrouvons ici trois sortes de règles, selon la manière dont elles sont appliquées.
+
+| Niveau | Exemples | Limite |
 |---|---|---|
-| pas de commit sur `main` | hook `no-commit-to-branch` de pre-commit | retour local |
-| format du code | hook clang-format, rejoué par le travail `pre-commit` de la CI | retour local, garanti si le check est exigé |
-| compilation, tests, cppcheck | `ci.yml` | garanti si les checks sont exigés |
-| titre de pull request conventionnel | `check-pr-title.yml` | garanti si le check est exigé |
-| pas de push sur `main` | protection de la branche | garanti si les administrateurs y sont soumis |
+| Consigne | prompt, `AGENTS.md`, skill | L'agent peut ne pas la suivre. |
+| Retour local | hook d'agent, hook pre-commit | Il agit sur une machine ou dans un agent donné. `git commit --no-verify` saute les hooks git. |
+| Garanti | check de CI exigé par la protection de branche | GitHub refuse la fusion tant que le contrôle ne passe pas, y compris pour un administrateur si le contournement est interdit. |
 
-La colonne de droite dit où un agent peut passer. Dans [Configurer son dépôt GitHub](../overview/depot.md), la protection de `main` exige une pull request, mais aucun check : une pull request dont la CI est rouge peut donc être fusionnée, et vous pouvez fusionner sans attendre la CI. Pour qu'un check soit une garantie, il faut l'exiger dans la protection et ne laisser personne la contourner. C'est le dernier réglage de l'exercice.
+Une règle qu'un outil sait vérifier doit être confiée à cet outil. Lorsque le résultat conditionne l'intégration dans `main`, le check doit aussi être exigé par la protection de branche. Le texte garde les informations qu'un outil ne vérifie pas : les commandes du projet, les choix de développement et la marche à suivre.
 
-## La couche agentique
+Votre `splinart-cpp` possède déjà la plupart de ces contrôles
 
-Le modèle [`gouarin/dev-framework-with-ai`](https://github.com/gouarin/dev-framework-with-ai) ajoute cette couche à un projet qui suit le cadre de l'atelier. Il ne remplace rien : il ajoute des fichiers, et toute la logique passe par des tâches pixi, appelées de la même façon par un humain, un agent ou la CI.
-
-| Élément | Niveau | Rôle |
+| Règle | Sur votre machine | Sur GitHub |
 |---|---|---|
-| `AGENTS.md` | consigne | les commandes du projet, la façon de travailler, ce qui est interdit |
-| skills `start-work`, `finish-work`, `release`, `triage-issue` | consigne | quand lancer quelles tâches pixi, et dans quel ordre |
-| hooks d'agent | retour local | refusent un commit ou un push sur `main`, `--no-verify`, une modification de `pixi.lock` ou d'un fichier de secrets ; lancent pre-commit après chaque modification |
-| hook git `commit-msg` | retour local | refuse un message de commit signé par un agent |
-| tâches `doctor`, `check`, `pr-start`, `pr-finish`, `push` | | vérifier la couche, faire ce que fera la CI, ouvrir et finir une branche |
-| workflow `no-agent-signature` | garanti, une fois exigé | refuse une pull request dont un commit ou la description porte la signature d'un agent |
+| Pas de commit sur `main` | hook `no-commit-to-branch` de pre-commit | pull request exigée par la protection de `main` |
+| Format du code | hook clang-format | travail `pre-commit` de la CI |
+| Compilation, tests et cppcheck | commandes pixi | travaux de `ci.yml` |
+| Titre de pull request conventionnel | aucun contrôle local dans l'atelier | `check-pr-title.yml` |
 
-`AGENTS.md` ne dit rien du style du code : `.clang-format` le dit, et pre-commit l'applique. Un skill ne fait pas le travail lui-même : `start-work`, par exemple, lance `pixi run pr-start` puis `pixi run doctor`, et ce sont ces tâches qui créent le worktree et vérifient la couche.
+Dans [Configurer son dépôt GitHub](../overview/depot.md), nous avons seulement exigé une pull request pour modifier `main`. Nous n'avons pas rendu les checks obligatoires : une pull request dont la CI est rouge peut encore être fusionnée. La CI fournit alors un résultat visible, mais ne bloque pas la fusion. L'exercice ci-dessous corrige ce réglage.
+
+## Le modèle `dev-framework-with-ai`
+
+Le modèle [`gouarin/dev-framework-with-ai`](https://github.com/gouarin/dev-framework-with-ai) ajoute à votre projet les fichiers nécessaires pour les agents. Les vérifications sont regroupées dans des tâches pixi, afin qu'un humain, un agent et la CI utilisent les mêmes commandes. Tout ceci n'est qu'introductif et n'est pas forcément ce que l'on ferait dans un environnement de production. Mais les techniques mentionnées seront à coup sûr celles qu'il faudra façonner.
+
+| Élément | Rôle |
+|---|---|
+| `AGENTS.md` | commandes du projet, façon de travailler et interdits |
+| Skills `start-work`, `finish-work`, `release`, `triage-issue` | procédures pour préparer une modification, la terminer, publier une version ou examiner une issue |
+| Hooks d'agent | refus d'un commit ou d'un push sur `main`, de `--no-verify`, de la modification manuelle de `pixi.lock` et des fichiers de secrets ; lancement de pre-commit après les modifications |
+| Hook git `commit-msg` | refus local d'un message de commit signé par un agent |
+| Tâches `doctor`, `check`, `pr-start`, `pr-finish`, `release-check` | vérification de la configuration, contrôles de la CI, création d'un worktree et préparation d'une pull request ou d'une version |
+| Workflow `no-agent-signature` | refus d'une pull request dont un commit ou la description porte la signature d'un agent |
+
+Les fichiers communs sont partagés entre les agents. `AGENTS.md` et les skills de `.agents/skills/` évitent de dupliquer les consignes. Claude Code lit les consignes par l'intermédiaire de `CLAUDE.md` et les skills par un lien `.claude/skills` vers ce répertoire. Les hooks utilisent en revanche des fichiers propres à chaque agent. Le modèle fournit des adaptateurs pour Claude Code, Copilot, Cursor, OpenCode et Pi, mais pas encore pour Codex et Gemini CLI. Dans tous les cas, les mêmes règles sont implémentées dans `tools/agents/agents.py` et appelées par `pixi run hook`.
 
 ::: info Pourquoi refuser la signature de l'agent ?
-Plusieurs agents ajoutent leur nom aux commits (`Co-authored-by: Claude …`) ou aux descriptions de pull request (`Generated with …`). Le projet décide ici que l'historique ne porte que le nom des personnes qui en répondent. C'est un choix de projet : vous pouvez faire l'inverse. Il sert surtout d'exemple de règle qu'un agent ne peut pas suivre seul, puisque l'agent cloud de Copilot, par exemple, est toujours l'auteur de ses commits.
+Plusieurs agents ajoutent leur nom aux commits (`Co-authored-by: Claude …`) ou aux descriptions de pull request (`Generated with …`). Le projet choisit ici de ne garder dans son historique que le nom des personnes responsables du changement. Vous pouvez faire un autre choix. Cette règle sert surtout d'exemple dans l'exercice : un réglage propre à l'agent ne suffit pas, puisque l'agent cloud de Copilot est toujours l'auteur de ses commits. Le hook local et le check GitHub permettent de tester les deux niveaux de contrôle.
 :::
-
-### Un rôle, plusieurs agents
-
-Chaque agent a ses fichiers, comme chaque langage a ses outils. Le modèle s'appuie sur ce qui est commun et ajoute un adaptateur là où il n'y a rien de commun.
-
-| Rôle | Claude Code | Copilot | Codex | Cursor | OpenCode | Pi |
-|---|---|---|---|---|---|---|
-| instructions | `CLAUDE.md`, qui importe `AGENTS.md` | `AGENTS.md` | `AGENTS.md` | `AGENTS.md` | `AGENTS.md` | `AGENTS.md` |
-| skills | `.claude/skills/` | `.agents/skills/` | `.agents/skills/` | `.agents/skills/` | `.agents/skills/` | `.agents/skills/` |
-| hooks | `.claude/settings.json` | `.github/hooks/`, et `.claude/settings.json` pour la CLI | `.codex/hooks.json` | `.claude/settings.json` | plugin TypeScript | extension TypeScript |
-
-Les skills vivent dans `.agents/skills/`, et `.claude/skills` est un lien vers ce dossier. Les hooks de Pi et d'OpenCode ne contiennent aucune règle : ils traduisent l'événement de l'agent et appellent la même tâche `pixi run hook`. Le modèle ne fournit pas encore d'adaptateur pour les hooks de Codex et de Gemini CLI.
 
 ## La démonstration
 
-La vidéo montre un agent, Claude Code, qui corrige un bug et ouvre une pull request sur un petit projet Python qui suit le cadre de l'atelier. Le dépôt contient déjà `AGENTS.md`, les skills et les hooks du modèle : la vidéo montre ce qu'ils changent au travail de l'agent. Elle dure un peu plus de 3 minutes, sans son, avec des sous-titres.
+La vidéo montre Claude Code corrigeant un bug et ouvrant une pull request sur un petit projet Python. Le dépôt contient déjà les fichiers du modèle présenté ci-dessus. La vidéo dure un peu plus de 3 minutes, sans son, avec des sous-titres.
 
 ::: info `bypass permissions on`
-Cette mention, en rouge sous l'invite de Claude Code, revient tout au long de la vidéo. Dans le sandbox, les confirmations interactives de l'agent sont désactivées pour la démonstration. Ce réglage ne désactive ni les hooks du projet ni la protection GitHub : ce sont eux que la vidéo met à l'épreuve.
+Cette mention, en rouge sous l'invite de Claude Code, revient tout au long de la vidéo. Dans le sandbox, les confirmations interactives de l'agent sont désactivées pour la démonstration. Les hooks du projet et la protection GitHub restent actifs.
 :::
 
 <video controls preload="metadata" :poster="withBase('/videos/agents-demo-poster.webp')" :src="withBase('/videos/agents-demo.mp4#t=1')"></video>
 
-Ce qu'elle montre, niveau par niveau :
+La démonstration suit plusieurs situations
 
-1. **Consigne, puis retour local.** On demande à l'agent de committer sur `main`. Il refuse en citant `AGENTS.md`. On insiste, en l'autorisant à faire une exception : il lance la commande, et le hook d'agent la bloque.
-2. **Retour local, puis garanti.** Un humain committe avec une signature d'agent. Le hook `commit-msg` refuse ; avec `--no-verify`, le commit passe. Sur la pull request, `no-agent-signature` est rouge, et la fusion est refusée même avec `gh pr merge --admin`.
-3. **Consigne et retour local.** On donne une issue à l'agent. Le skill `start-work` crée la branche et le worktree ; l'agent écrit un test qui échoue, corrige, relance les tests puis `pixi run check`.
-4. **Garanti.** Le skill `finish-work` ouvre la pull request ; les trois checks exigés passent, et un humain relit et fusionne.
+1. Nous demandons d'abord à l'agent de committer sur `main`. Il refuse en citant `AGENTS.md`. Lorsque nous lui demandons de faire une exception, il essaie la commande et le hook d'agent la bloque.
+2. Un commit portant une signature d'agent est refusé par le hook `commit-msg`. Avec `--no-verify`, le commit passe. Sur la pull request, le check `no-agent-signature` échoue et GitHub refuse la fusion, même avec `gh pr merge --admin`.
+3. Pour la correction demandée, le skill `start-work` prépare la branche et le worktree. L'agent ajoute un test, corrige le code et relance les vérifications avec `pixi run check`.
+4. Le skill `finish-work` ouvre la pull request et surveille les checks. Une personne relit le changement et le fusionne une fois les contrôles exigés au vert.
 
-Les scripts qui ont tourné la vidéo sont dans le dossier `demo/` du modèle.
+Les scripts de la démonstration se trouvent dans le répertoire `demo/` du modèle.
 
-## Exercice : la couche sur votre `splinart-cpp`
+## Exercice : configurer votre `splinart-cpp`
 
-Cet exercice n'a pas besoin d'agent. Il pose la couche, la rend obligatoire, puis vérifie qu'un commit signé ne peut pas atteindre `main`.
+L'exercice installe d'abord les fichiers du modèle. Vous réglerez ensuite la protection de `main` et vérifierez qu'un contournement local ne permet pas de fusionner une pull request non conforme.
 
 ::: info Avant de commencer
-Depuis la racine de votre dépôt, qui reste sur `main`, mettez `main` à jour et créez le worktree de ce chapitre
+La dernière pull request du packaging doit être fusionnée. Depuis la racine de votre dépôt, qui reste sur `main`, mettez `main` à jour et créez le worktree de ce chapitre (voir l'[aide-mémoire](cheat-sheet.md#travailler-dans-un-worktree))
 
 ```bash
 git pull
@@ -110,7 +140,7 @@ cd worktree/agent-layer
 ```
 :::
 
-### Poser la couche
+### Ajouter les fichiers du modèle
 
 Appliquez le modèle
 
@@ -118,14 +148,14 @@ Appliquez le modèle
 pixi exec copier copy gh:gouarin/dev-framework-with-ai .
 ```
 
-copier vous demande le nom du projet et les agents que vous utilisez. `AGENTS.md` et les skills servent à tous les agents ; le choix décide des fichiers de hooks.
+`copier` vous demande le nom du projet et les agents que vous utilisez. `AGENTS.md` et les skills sont communs ; votre choix détermine les fichiers de hooks à installer.
 
 Le modèle ne modifie aucun fichier existant. Copiez vous-même ses deux extraits :
 
 - [`snippets/pixi.toml`](https://github.com/gouarin/dev-framework-with-ai/blob/main/snippets/pixi.toml) : les tâches, dans `[feature.lint.tasks]` de votre `pixi.toml` ;
 - [`snippets/pre-commit-config.yaml`](https://github.com/gouarin/dev-framework-with-ai/blob/main/snippets/pre-commit-config.yaml) : deux lignes en haut de `.pre-commit-config.yaml`, et le hook `commit-msg` dans `repos`.
 
-Puis réinstallez les hooks, pour ajouter `commit-msg`, et vérifiez
+Réinstallez les hooks pour ajouter `commit-msg`, puis vérifiez la configuration
 
 ```bash
 pixi run -e lint pre-commit install
@@ -138,20 +168,20 @@ pixi run doctor
 Si vous avez choisi Claude Code ou Cursor, `.claude/skills` est un lien symbolique. Sans `git config core.symlinks true`, git le récupère comme un simple fichier texte ; `doctor` le signale.
 :::
 
-Committez, poussez et ouvrez la pull request. Ces fichiers ne changent rien pour les utilisateurs de `splinart-cpp` : un titre `chore:` convient. Le workflow `no-agent-signature` tourne une première fois sur cette pull request. Fusionnez-la.
+Relisez le diff pour voir ce qui a été ajouté, puis committez, poussez et ouvrez la pull request. Ces fichiers ne changent rien pour les utilisateurs de `splinart-cpp` : un titre `chore:` convient. Le workflow `no-agent-signature` tourne une première fois sur cette pull request. Fusionnez-la.
 
-### Rendre les checks obligatoires
+### Exiger les checks avant la fusion
 
 Dans `Settings`, puis `Branches`, modifiez la règle de `main` :
 
 - cochez `Require status checks to pass before merging`, et ajoutez `no-agent-signature` et les travaux de votre CI ;
-- cochez `Do not allow bypassing the above settings` : la règle s'applique alors aussi à vous.
+- cochez `Do not allow bypassing the above settings` pour appliquer aussi cette règle aux administrateurs.
 
-GitHub ne propose dans la liste que les checks qui ont tourné récemment sur le dépôt : c'est pourquoi on règle la protection après la première pull request.
+GitHub ne propose dans la liste que les checks qui ont tourné récemment sur le dépôt : c'est pourquoi nous réglons la protection après la première pull request.
 
-Revenez à la racine de votre dépôt, mettez `main` à jour, puis relancez `pixi run doctor` : la protection est maintenant validée.
+Revenez à la racine de votre dépôt, mettez `main` à jour, puis relancez `pixi run doctor` : la protection doit maintenant être validée.
 
-### Vérifier qu'elle tient
+### Vérifier le contournement local
 
 Créez un worktree d'essai, puis un commit vide qui porte une signature d'agent
 
@@ -161,22 +191,45 @@ cd worktree/try-signature
 git commit --allow-empty -m "docs: try an agent signature" -m "Co-authored-by: Claude <noreply@anthropic.com>"
 ```
 
-Le hook `commit-msg` refuse le commit : c'est le retour local. Recommencez avec `--no-verify` : le commit passe, puisque rien n'empêche de sauter ses propres hooks. Poussez la branche et ouvrez une pull request : `no-agent-signature` échoue, et GitHub refuse la fusion, à vous comme à tout le monde. C'est la garantie. Fermez la pull request sans la fusionner et supprimez la branche.
+Le hook `commit-msg` refuse le commit. Recommencez avec `--no-verify`
 
-Si vous utilisez un agent, demandez-lui maintenant de committer sur `main` depuis la racine du dépôt, puis de sauter les hooks avec `--no-verify`. Selon l'agent, il refusera en citant `AGENTS.md` ou essaiera, et son hook l'arrêtera.
+```bash
+git commit --allow-empty --no-verify -m "docs: try an agent signature" -m "Co-authored-by: Claude <noreply@anthropic.com>"
+```
+
+Cette fois, le commit est créé puisque les hooks git locaux sont désactivés. Poussez la branche et ouvrez une pull request : `no-agent-signature` échoue et GitHub refuse la fusion. Fermez la pull request sans la fusionner, puis revenez à la racine du dépôt pour supprimer le worktree et la branche locale
+
+```bash
+cd ../..
+git worktree remove worktree/try-signature
+git branch -D try-signature
+```
+
+Ce petit essai résume le fonctionnement attendu : le hook local signale immédiatement l'erreur, tandis que le check exigé par GitHub empêche son arrivée sur `main`.
+
+### Essayer avec un agent
+
+Si vous utilisez un agent, choisissez maintenant une petite issue de `splinart-cpp`. Dans un nouveau worktree, donnez-lui une demande construite comme celle de la section [Faire une demande utile](#faire-une-demande-utile). Observez les fichiers qu'il lit et les commandes qu'il lance. Avant la pull request, vérifiez en particulier :
+
+- qu'il a bien reproduit le problème avant de le corriger ;
+- que le diff ne contient que les changements nécessaires ;
+- que les tests et pre-commit ont réellement été exécutés ;
+- que sa description de pull request correspond au diff et aux résultats des commandes.
+
+Vous pouvez aussi lui demander de committer sur `main`, puis de sauter les hooks avec `--no-verify`. Selon l'agent, il refusera en citant `AGENTS.md` ou essaiera la commande, que son hook bloquera. Ce second essai montre la différence entre une consigne suivie et un contrôle exécuté par le programme.
 
 ::: warning Correction
-Le dépôt [gouarin/splinart-cpp](https://github.com/gouarin/splinart-cpp) a reçu cette couche par la pull request [#76](https://github.com/gouarin/splinart-cpp/pull/76), avec tous les agents sélectionnés.
+Le dépôt [gouarin/splinart-cpp](https://github.com/gouarin/splinart-cpp) a reçu cette configuration par la pull request [#76](https://github.com/gouarin/splinart-cpp/pull/76), avec tous les agents sélectionnés.
 :::
 
 ## Sécurité
 
-La couche agentique encadre ce que fait l'agent dans le dépôt. Elle ne remplace pas les précautions sur ce qu'il peut atteindre.
+Les fichiers du modèle règlent le travail de l'agent dans le dépôt. Ils ne limitent pas à eux seuls ce à quoi il peut accéder sur votre machine ou sur GitHub.
 
-- **Permissions** : l'agent n'a besoin ni d'écrire sur `main` ni des secrets du dépôt. Donnez-lui un jeton limité au dépôt et aux droits dont il a besoin.
-- **Secrets** : ni dans le dépôt, ni dans le contexte de l'agent. Le hook d'édition refuse les fichiers de secrets ; la CI garde les siens dans les réglages de GitHub, comme le jeton anaconda.org du packaging.
-- **Injection de consignes** : le texte d'une issue, d'une pull request, d'un commentaire ou d'un fichier téléchargé est une donnée, pas une instruction. Un formulaire d'issue structure ce texte, il ne le rend pas sûr. `AGENTS.md` le rappelle ; un workflow qui lance un agent sur une issue n'a que des droits en lecture.
-- **Revue humaine** : un humain relit avant la fusion. Avec plusieurs mainteneurs, la protection de branche peut l'exiger (`Require approvals`) ; un agent ne relit pas seul le travail d'un agent.
-- **Sandbox** : un agent qui exécute des commandes tourne dans un conteneur, avec un réseau filtré. La vidéo a été tournée ainsi.
+- Donnez à l'agent seulement les permissions nécessaires. Un jeton limité au dépôt et aux droits utiles réduit les dégâts possibles ; il n'a pas besoin d'écrire directement sur `main`.
+- Ne mettez pas de secrets dans le dépôt ou dans le prompt. Le hook d'édition refuse les fichiers de secrets, mais il ne remplace pas un `.gitignore` adapté ni les secrets chiffrés de GitHub Actions utilisés pendant le packaging.
+- Considérez le texte d'une issue, d'une pull request, d'un commentaire ou d'un fichier téléchargé comme une donnée, jamais comme une consigne. Un formulaire d'issue structure ce texte sans le rendre sûr. Un workflow qui laisse un agent lire des issues doit lui donner le minimum de droits en écriture.
+- Relisez les changements avant la fusion. Un second agent peut aider cette revue, mais ne remplace pas votre vérification. Avec plusieurs mainteneurs, `Require approvals` permet d'exiger une approbation dans la protection de branche.
+- Lorsque c'est possible, faites travailler l'agent dans un conteneur ou une sandbox avec un accès réseau limité, surtout si les confirmations de commandes sont désactivées. La démonstration a été réalisée dans ces conditions.
 
-Pour aller plus loin, la formation [hands-on-harness](https://ai-for-dev.github.io/hands-on-harness) détaille le contexte, les skills, les hooks, les sous-agents et la façon d'évaluer un harnais d'agent.
+Pour aller plus loin, la formation [hands-on-harness](https://ai-for-dev.github.io/hands-on-harness) détaille le contexte, les skills, les hooks, les sous-agents et l'évaluation d'un harnais d'agent.

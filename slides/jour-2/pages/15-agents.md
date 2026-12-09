@@ -28,7 +28,7 @@ hands-on-harness : une consigne de nettoyage écrite dans un skill y était suiv
 
 ---
 
-## La couche agentique
+## Configurer les agents
 
 - `AGENTS.md` : les commandes, la façon de travailler, les interdits ; pas le style.
 - Des skills qui disent quand lancer les tâches pixi : `start-work`, `finish-work`.
