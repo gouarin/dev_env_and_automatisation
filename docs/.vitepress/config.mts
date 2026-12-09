@@ -80,7 +80,6 @@ export default defineConfig({
         ],
       },
       { text: 'Conclusion', link: '/conclusion' },
-      { text: 'Le cadre et les agents (conception)', link: '/ia' },
     ],
 
     socialLinks: [{ icon: 'github', link: repo }],

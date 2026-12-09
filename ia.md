@@ -1,6 +1,6 @@
 # Le cadre de développement à l'heure des agents
 
-Document de conception, en cours : il décrit ce qui sera construit, pas encore ce qui existe. Il répond à la question : comment mettre en place le cadre de cette formation avec des skills, des hooks et des scripts, quand une partie du code est écrite par un agent ?
+Document de conception, non publié sur le site. Il répond à la question : comment mettre en place le cadre de cette formation avec des skills, des hooks et des scripts, quand une partie du code est écrite par un agent ?
 
 Il décide de quatre livrables :
 
