@@ -8,38 +8,79 @@ Sans créneau · cours : <a href="https://gouarin.github.io/dev_env_and_automati
 
 <!--
 À présenter avant la conclusion, ou en ouverture si le temps manque : la vidéo suffit.
-Le message : le cadre construit pendant deux jours tient aussi un agent de code.
+Fil de la présentation : comment formuler une demande, ce que fait l'agent avec cette demande, puis comment conserver les contrôles mis en place pendant l'atelier.
+-->
+
+---
+
+## Comment un agent travaille-t-il ?
+
+- Le modèle propose une réponse ou une action.
+- Le programme de l'agent exécute l'outil demandé avec vos permissions : lire un fichier, modifier du code ou lancer une commande.
+- Le résultat rejoint le contexte pour la suite du travail.
+
+<p class="dv-ref">Le contexte contient votre demande, les consignes, les fichiers lus et les résultats des commandes. Il ne contient pas forcément tout le dépôt.</p>
+
+<!--
+Un agent associe un modèle de langage et un programme qui sait lire ou modifier un fichier, rechercher du code et lancer une commande. Le modèle ne lance pas la commande lui-même : c'est le programme qui le fait.
+Donner un exemple : l'agent lit un test, propose une correction, lance pixi, puis utilise l'erreur affichée pour modifier sa proposition.
+Le résultat dépend donc de ce que l'agent a dans son contexte. Il peut mal comprendre ou passer à côté d'un fichier. Deux exécutions de la même demande peuvent aussi donner deux solutions différentes.
+-->
+
+---
+
+## Une demande utile
+
+```text
+Travaille sur l'issue #<numéro>, dans ce worktree.
+Ajoute un test qui reproduit le problème.
+Corrige le problème sans nouvelle dépendance.
+Lance pixi run -e test test et pixi run -e lint pre-commit run --all-files.
+Résume tes changements et les résultats.
+```
+
+<p class="dv-ref">Un sujet par worktree. Vous relisez le diff avant la pull request.</p>
+
+<!--
+Faire lire ces quelques lignes. On reconnaît les commandes déjà utilisées dans l'atelier.
+Le contre-exemple est « Améliore splinart-cpp » : l'agent doit choisir lui-même le problème, l'étendue et les critères de réussite.
+Demander la plus petite modification limite le diff à relire. Le test d'abord permet de vérifier que l'agent a compris le problème.
+Un test au vert ne suffit pas : l'agent a pu modifier le test ou corriger autre chose. Relire le code et la description de la pull request.
 -->
 
 ---
 
 ## Qui peut contourner la règle ?
 
-- **Consigne** : un texte que l'agent lit et peut ne pas suivre. `AGENTS.md`, les skills.
-- **Retour local** : un outil hors du modèle, sur la machine. Hooks d'agent, hooks git : `--no-verify` les saute.
-- **Garanti** : hors de la machine, quel que soit l'auteur. La CI, et la protection de branche qui exige ses checks, administrateurs compris.
+- **Consigne** : le prompt, `AGENTS.md` et les skills orientent le travail, mais l'agent peut ne pas les suivre.
+- **Retour local** : un hook signale l'erreur tout de suite. `--no-verify` saute les hooks git.
+- **Garanti** : un check exigé par GitHub empêche la fusion, administrateurs compris si le contournement est interdit.
 
-<p class="dv-ref">Une règle qu'un outil peut vérifier va dans l'outil, et de préférence dans la CI.</p>
+<p class="dv-ref">Dans votre dépôt, la pull request est obligatoire. Les checks de la CI ne le sont pas encore.</p>
 
 <!--
-Repasser sur ce qu'ils ont fait : no-commit-to-branch est un retour local, ci.yml n'est garanti que si la protection exige ses checks. Dans l'atelier, la protection exige une pull request, pas les checks.
-hands-on-harness : une consigne de nettoyage écrite dans un skill y était suivie moins d'une fois sur trois.
+Reprendre no-commit-to-branch : le hook évite une erreur sur la machine, mais ne protège pas main à lui seul.
+Un hook d'agent est exécuté par le programme de l'agent. Il ne concerne ni les autres agents ni les commandes lancées directement dans un terminal.
+De la même façon, une CI qui a tourné ne bloque la fusion que si ses checks sont exigés par la protection de branche.
+Quand un outil sait vérifier une règle, on la confie à l'outil plutôt qu'à un texte de consignes.
 -->
 
 ---
 
-## La couche agentique
+## Ce que le modèle copier ajoute
 
-- `AGENTS.md` : les commandes, la façon de travailler, les interdits ; pas le style.
-- Des skills qui disent quand lancer les tâches pixi : `start-work`, `finish-work`.
-- Des hooks d'agent : pas de commit sur `main`, pas de `--no-verify`, pre-commit après chaque modification.
-- Le check `no-agent-signature`, à exiger dans la protection de `main`.
+- `AGENTS.md` : les commandes et la marche à suivre, sans recopier les règles de formatage.
+- Des skills : `start-work` pour préparer le worktree, `finish-work` pour terminer la pull request.
+- Des hooks d'agent : bloquer une commande interdite ou lancer pre-commit après une modification.
+- `no-agent-signature` : une signature d'agent refusée par un hook local et par la CI.
 
-<p class="dv-ref">Un modèle copier, pour tous les agents : <code>gouarin/dev-framework-with-ai</code><br>Le dépôt de la vidéo contient déjà <code>AGENTS.md</code>, les skills et les hooks du modèle. Nous allons voir ce qu'ils changent au travail de l'agent.</p>
+<p class="dv-ref"><code>pixi run check</code> rejoue les contrôles de la CI.<br>Modèle : <code>gouarin/dev-framework-with-ai</code></p>
 
 <!--
-Un rôle, plusieurs agents : AGENTS.md est lu par Copilot, Codex, Cursor, OpenCode, Pi ; Claude Code le lit par un CLAUDE.md d'une ligne. Les skills suivent un format ouvert.
-La logique est dans les tâches pixi : un humain, un agent et la CI lancent les mêmes commandes.
+Tout ce qui est montré ici est fourni par le modèle copier. Le style reste dans .clang-format et pre-commit, pas dans AGENTS.md.
+Un skill décrit quand lancer les tâches pixi ; il ne duplique pas leur implémentation. Les mêmes commandes servent donc à un humain et à un agent.
+AGENTS.md et .agents/skills sont communs. Les hooks ont des fichiers de configuration propres à chaque agent, mais appellent les mêmes vérifications.
+Le refus des signatures d'agent est un choix du projet. C'est surtout un exemple simple pour distinguer le hook local du check exigé sur GitHub.
 -->
 
 ---
@@ -49,10 +90,10 @@ La logique est dans les tâches pixi : un humain, un agent et la CI lancent les 
 <video controls preload="metadata" style="display: block; margin: 0 auto; max-width: 100%; max-height: 470px" :poster="'../../videos/agents-demo-poster.webp'" :src="'../../videos/agents-demo.mp4#t=1'"></video>
 
 <!--
-3 min 10, sans son.
-« bypass permissions on », en rouge : dans le sandbox, les confirmations interactives sont désactivées pour la démonstration. Ni les hooks du projet ni la protection GitHub ne le sont.
- Laisser tourner sans commenter : les sous-titres disent ce qui se passe, la pastille de couleur donne le niveau.
-L'agent refuse de committer sur main (consigne), le hook bloque quand on insiste (retour local) ; un commit signé passe avec --no-verify mais la CI et la protection bloquent la fusion, même en administrateur (garanti) ; puis le travail normal, de l'issue à la fusion par un humain.
+3 min 10, sans son. Le dépôt contient déjà AGENTS.md, les skills et les hooks du modèle.
+Laisser tourner sans commenter : les sous-titres décrivent les actions et la pastille de couleur indique le niveau de contrôle.
+« bypass permissions on », en rouge : dans le sandbox, les confirmations interactives sont désactivées pour la démonstration. Les hooks du projet et la protection GitHub restent actifs.
+L'agent refuse d'abord de committer sur main, puis son hook bloque la commande quand on insiste. Un commit signé passe ensuite avec --no-verify, mais la CI et la protection bloquent la fusion, même en administrateur. Enfin, on voit le travail normal : l'issue, le test, la correction, la pull request et la relecture par un humain.
 La vidéo est servie par le site : elle ne se lit pas avec slidev dev.
 -->
 
@@ -60,8 +101,15 @@ La vidéo est servie par le site : elle ne se lit pas avec slidev dev.
 
 ## Sur votre `splinart-cpp`
 
-- `pixi exec copier copy gh:gouarin/dev-framework-with-ai .`, puis les deux extraits à coller.
-- Exiger `no-agent-signature` et la CI, sans contournement possible.
-- Un commit signé passe avec `--no-verify`, mais la pull request ne se fusionne pas.
+1. Appliquez le modèle copier, puis collez les deux extraits indiqués dans le cours.
+2. Exigez `no-agent-signature` et les checks de la CI dans la protection de `main`.
+3. Vérifiez qu'un commit signé passe avec `--no-verify`, mais ne peut pas être fusionné.
+4. Si vous utilisez un agent, confiez-lui une petite issue et relisez son diff.
 
-<p class="dv-ref">Exercice et correction : chapitre <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/agents">le cadre et les agents</a><br>Pour aller plus loin : <a href="https://ai-for-dev.github.io/hands-on-harness">hands-on-harness</a></p>
+<p class="dv-ref">Exercice et correction : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/agents">le cadre et les agents</a><br>Pour aller plus loin : <a href="https://ai-for-dev.github.io/hands-on-harness">hands-on-harness</a></p>
+
+<!--
+L'exercice de configuration ne demande aucun agent. La dernière étape est facultative.
+Appliquer le modèle depuis une branche et ouvrir une première pull request : le nouveau check doit avoir tourné une fois pour apparaître dans les réglages de protection de main.
+Le test avec --no-verify montre bien les deux niveaux : le hook local peut être sauté, le check exigé par GitHub ne peut pas l'être.
+-->
