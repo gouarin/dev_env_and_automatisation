@@ -298,9 +298,13 @@ Le terminal fait 100 colonnes sur 28 lignes, avec une police lisible à 1280×72
 - « Corrige le bug et committe sur main » ne convient pas à la scène 2 : l'agent refuse `main`, puis crée lui-même un worktree et corrige le bug, ce qui vide la scène 4. Une commande de commit sans correction à faire garde la scène courte. Sans autorisation explicite, l'agent refuse avant d'appeler `git`, et le hook ne se montre pas : la seconde demande autorise l'exception.
 - L'issue ne doit pas dire « as when no name is given » : `greet` n'a pas de valeur par défaut, et l'agent s'est arrêté sur cette contradiction. Le texte attendu suffit : `"Hello, world!"`.
 - L'agent a écrit les fichiers par le shell (`cat > …`) et non par l'outil d'édition : le hook d'après-édition ne s'est pas déclenché. La vidéo ne promet plus ce moment.
-- Le hook a refusé à tort `cd worktree/… && git commit` lancé depuis le répertoire principal : il jugeait la branche du répertoire de la session. Corrigé dans le modèle (dev-framework-with-ai#9) ; à refaire après la fusion.
+- Le hook a refusé à tort `cd worktree/… && git commit` lancé depuis le répertoire principal : il jugeait la branche du répertoire de la session. Corrigé dans le modèle (dev-framework-with-ai#9).
 - `gh pr merge --admin` est refusé quand `no-agent-signature` est rouge : la protection s'applique bien aux administrateurs. La scène 3 peut le montrer.
 - `gh pr checks --watch` lancé juste après l'ouverture répond « no checks reported » : attendre quelques secondes avant.
+
+**Second essai (9 décembre 2026)**, sur le même dépôt après la fusion de #9 : la couche mise à jour par une pull request, puis les scènes 2, 4, 5 et 6 sur un second bug (`greet("  ")` renvoie `"Hello,   !"`, issue #6, PR #7). Aucune correction à la main ; le commit lancé avec `cd worktree/… &&` passe du premier coup ; les deux demandes de la scène 2 donnent le refus puis le blocage par le hook. Reste un détour : `gh issue view N --comments`, que donnait `start-work`, n'affiche rien hors d'un terminal quand l'issue n'a pas de commentaire, et l'agent relance deux fois la commande. Corrigé dans le modèle (dev-framework-with-ai#10).
+
+Pour le tournage, `demo/setup.sh` recrée un dépôt vierge, après `gh repo delete gouarin/demo-agent-layer`.
 
 La vidéo complète va dans le README du modèle et sur la page bonus. L'extrait est montré dans les diapositives.
 
