@@ -42,7 +42,7 @@ La dernière colonne montre où un agent peut passer : tout ce qui ne vit que da
 
 ### `AGENTS.md`
 
-Un seul fichier d'instructions de projet, à la racine, lu nativement par Copilot, Codex, Pi et, **à vérifier**, Cursor. Claude Code ne le lit que s'il n'y a pas de `CLAUDE.md` ; on ajoute donc un `CLAUDE.md` d'une ligne qui l'importe, comme le recommande sa documentation :
+Un seul fichier d'instructions de projet, à la racine, lu nativement par Copilot, Codex, Cursor, OpenCode et Pi. Claude Code ne le lit que s'il n'y a pas de `CLAUDE.md` ; on ajoute donc un `CLAUDE.md` d'une ligne qui l'importe, comme le recommande sa documentation :
 
 ```markdown
 @AGENTS.md
@@ -61,9 +61,9 @@ Il ne contient pas le style du code : `.clang-format` le dit, et pre-commit l'ap
 
 ### Skills
 
-Le format ouvert Agent Skills (un dossier par skill, un `SKILL.md` avec `name` et `description` en en-tête) est reconnu par Claude Code, Copilot, Cursor, Codex et Gemini CLI. Seul le dossier change :
+Le format ouvert Agent Skills (un dossier par skill, un `SKILL.md` avec `name` et `description` en en-tête) est reconnu par Claude Code, Copilot, Cursor, Codex, Gemini CLI, OpenCode et Pi. Seul le dossier change :
 
-- `.agents/skills/` est lu par Copilot, Codex et Gemini CLI ;
+- `.agents/skills/` est lu par Copilot, Codex, Cursor, Gemini CLI, OpenCode et Pi ;
 - `.claude/skills/` est lu par Claude Code et par Copilot.
 
 Les skills vivent dans `.agents/skills/`, et `.claude/skills` est un lien symbolique vers ce dossier. Un test vérifie le lien et la conformité de chaque `SKILL.md` (`name` égal au nom du dossier, 64 caractères au plus ; `description` de 1024 caractères au plus). Sous Windows, le lien demande `core.symlinks=true` ; `pixi run doctor` le signale.
@@ -87,7 +87,7 @@ Aucun format commun :
 |---|---|---|
 | Claude Code | `.claude/rules/*.md` | en-tête `paths:` |
 | Copilot | `.github/instructions/*.instructions.md` | en-tête `applyTo:` |
-| Cursor | `.cursor/rules/*.mdc` | en-têtes `globs:`, `alwaysApply:` (**à vérifier**) |
+| Cursor | `.cursor/rules/*.mdc` | en-têtes `description:`, `globs:`, `alwaysApply:` |
 | Codex, Gemini CLI | `AGENTS.md` ou `GEMINI.md` imbriqués | le dossier |
 
 Trois options :
@@ -108,7 +108,13 @@ On passe à l'option 2 le jour où `AGENTS.md` devient trop long pour être lu e
 
 Tous les agents ont des hooks : avant un outil, après un outil, en fin de tour. Le code de sortie 2 bloque presque partout. Mais chacun a son fichier, ses noms d'événements et son JSON en entrée.
 
-La logique vit dans des tâches pixi ; un petit adaptateur par agent traduit l'entrée de l'agent en appel de tâche, et la sortie de la tâche en réponse de l'agent. Le modèle fournit les adaptateurs de Claude Code (`.claude/settings.json`) et de l'agent cloud de Copilot (`.github/hooks/agents.json`, lu depuis la branche par défaut). Copilot CLI lit les deux fichiers ; avec les deux agents choisis, il fait donc chaque vérification deux fois. L'agent cloud a aussi besoin de `.github/workflows/copilot-setup-steps.yml` pour installer pixi dans son environnement.
+La logique vit dans des tâches pixi ; un petit adaptateur par agent traduit l'entrée de l'agent en appel de tâche, et la sortie de la tâche en réponse de l'agent. Le format de Claude Code devient un format commun : `.claude/settings.json` est lu par Claude Code, par Copilot CLI et par Cursor (devenu Grok Build), qui traduisent eux-mêmes les noms d'événements et d'outils (`Bash` devient `Shell` chez Cursor). Le modèle fournit donc :
+
+- `.claude/settings.json`, pour Claude Code, Copilot CLI et Cursor ;
+- `.github/hooks/agents.json`, pour l'agent cloud de Copilot, qui le lit depuis la branche par défaut ; il a aussi besoin de `.github/workflows/copilot-setup-steps.yml` pour installer pixi. Copilot CLI lit les deux fichiers et fait donc chaque vérification deux fois ;
+- `.pi/extensions/agents.ts` et `.opencode/plugins/agents.ts` : Pi et OpenCode ne lisent pas les hooks de Claude Code, leurs hooks sont du TypeScript. Ces deux fichiers ne contiennent aucune règle ; ils traduisent l'événement en JSON au format Claude et appellent la même tâche. Pi ne charge l'extension qu'une fois le projet approuvé (`/trust`). Le plugin OpenCode sert les deux API de plugins (V1 et V2) ; la vérification de fin de tour demande la V2.
+
+Cursor ne limite pas le nombre de relances d'un hook de fin de tour au format Claude, et envoie `loop_count` au lieu de `stop_hook_active` : l'adaptateur s'arrête après une relance, dans les deux cas.
 
 Toutes les entrées passent par une seule tâche, `pixi run hook <agent> <événement>`, qui lit le JSON de l'agent sur l'entrée standard.
 
@@ -135,16 +141,16 @@ Ce sont eux qui portent la logique, appelés de la même façon par un humain, u
 
 ## Un rôle, plusieurs agents
 
-| Rôle | Claude Code | Copilot | Codex | Gemini CLI | Cursor |
-|---|---|---|---|---|---|
-| instructions du projet | `CLAUDE.md` qui importe `AGENTS.md` | `AGENTS.md` | `AGENTS.md` | `GEMINI.md`, ou `AGENTS.md` par réglage | `AGENTS.md` |
-| règles par chemin | `.claude/rules/` | `.github/instructions/` | `AGENTS.md` imbriqués | `GEMINI.md` imbriqués | `.cursor/rules/` |
-| skills | `.claude/skills/` | `.github/skills/`, `.claude/skills/`, `.agents/skills/` | `.agents/skills/` | `.gemini/skills/`, `.agents/skills/` | **à vérifier** |
-| hooks | `.claude/settings.json` | `.github/hooks/*.json` (CLI et agent cloud) ; la CLI lit aussi `.claude/settings.json` | `.codex/hooks.json` | `.gemini/settings.json` | `.cursor/hooks.json` |
-| signature des commits | réglage `attribution` | toujours, agent cloud ; `includeCoAuthoredBy` pour la CLI | réglage côté serveur | **à vérifier** | réglage, sauf agents cloud (**à vérifier**) |
-| permissions | `permissions.allow`, `ask`, `deny` ; sandbox réseau | pare-feu de l'agent cloud | règles execpolicy | politiques TOML | **à vérifier** |
+| Rôle | Claude Code | Copilot | Codex | Gemini CLI | Cursor | OpenCode | Pi |
+|---|---|---|---|---|---|---|---|
+| instructions du projet | `CLAUDE.md` qui importe `AGENTS.md` | `AGENTS.md` | `AGENTS.md` | `GEMINI.md`, ou `AGENTS.md` par réglage | `AGENTS.md` | `AGENTS.md`, sinon `CLAUDE.md` | `AGENTS.md`, sinon `CLAUDE.md` |
+| règles par chemin | `.claude/rules/` | `.github/instructions/` | `AGENTS.md` imbriqués | `GEMINI.md` imbriqués | `.cursor/rules/` | `AGENTS.md` imbriqués ; `instructions` dans `opencode.json` | aucune |
+| skills | `.claude/skills/` | `.github/skills/`, `.claude/skills/`, `.agents/skills/` | `.agents/skills/` | `.gemini/skills/`, `.agents/skills/` | `.cursor/skills/`, `.agents/skills/` | `.opencode/skills/`, `.claude/skills/`, `.agents/skills/` | `.pi/skills/`, `.agents/skills/` |
+| hooks | `.claude/settings.json` | `.github/hooks/*.json` (CLI et agent cloud) ; la CLI lit aussi `.claude/settings.json` | `.codex/hooks.json` | `.gemini/settings.json` | `.cursor/hooks.json` ; lit aussi `.claude/settings.json` | plugin TypeScript `.opencode/plugins/` | extension TypeScript `.pi/extensions/` |
+| signature des commits | réglage `attribution` | toujours, agent cloud ; `includeCoAuthoredBy` pour la CLI | réglage côté serveur | **à vérifier** | réglage, sauf agents cloud (**à vérifier**) | aucune trouvée | aucune trouvée |
+| permissions | `permissions.allow`, `ask`, `deny` ; sandbox réseau | pare-feu de l'agent cloud | règles execpolicy | politiques TOML | **à vérifier** | `permissions` dans `opencode.json` | aucune ; une extension peut bloquer |
 
-Pi, l'agent de hands-on-harness, lit `AGENTS.md` (et `CLAUDE.md`) et les skills de `.agents/skills/` ; il ne lit pas `.claude/skills/`.
+Pi est l'agent de hands-on-harness. Ni Pi ni OpenCode n'ajoutent de signature à leurs commits.
 
 ## Pas de signature d'agent dans l'historique
 
@@ -158,7 +164,7 @@ Trois niveaux :
 
 Le niveau 3 couvre les commits : le cours règle le message de squash sur « titre et description de la PR », mais d'après une pratique largement documentée, GitHub ajoute au commit de squash une ligne `Co-authored-by` pour chaque autre auteur des commits fusionnés (**à vérifier** : la documentation de GitHub décrit le message par défaut sans parler des co-auteurs). L'agent cloud de Copilot est lui-même l'auteur de ses commits : la vérification en CI porte donc aussi sur l'auteur et le committer de chaque commit. Bloquer en amont rend la question sans objet.
 
-Le hook demande `default_install_hook_types: [pre-commit, commit-msg]` dans `.pre-commit-config.yaml`, sinon `pre-commit install` n'installe pas le hook `commit-msg`.
+Le hook demande `default_install_hook_types: [pre-commit, commit-msg]` dans `.pre-commit-config.yaml`, sinon `pre-commit install` n'installe pas le hook `commit-msg`. Il faut aussi `default_stages: [pre-commit]` : sans cette ligne, les hooks qui ne déclarent pas d'étape tournent une seconde fois à l'étape `commit-msg`.
 
 ## Le modèle `gouarin/dev-framework-with-ai`
 
@@ -181,7 +187,7 @@ Le modèle suppose, et `pixi run doctor` vérifie :
 ### Questions
 
 - `project_name` ;
-- `agents` : choix multiple parmi `claude`, `copilot`, `codex`, `gemini`, `cursor`, `pi`. Par défaut `claude` et `copilot`. Décide des adaptateurs de hooks et du lien `.claude/skills`.
+- `agents` : choix multiple parmi `claude`, `copilot`, `codex`, `gemini`, `cursor`, `opencode`, `pi`. Par défaut `claude` et `copilot`. Décide des adaptateurs de hooks et du lien `.claude/skills`.
 
 ### Fichiers posés
 
@@ -191,8 +197,10 @@ Le modèle n'ajoute que des fichiers nouveaux : copier gère mal la modification
 AGENTS.md
 CLAUDE.md                          # si claude
 .agents/skills/{start-work,finish-work,release,triage-issue}/SKILL.md
-.claude/skills -> ../.agents/skills   # si claude
-.claude/settings.json              # si claude : hooks, attribution désactivée
+.claude/skills -> ../.agents/skills   # si claude ou cursor
+.claude/settings.json              # si claude ou cursor : hooks, attribution désactivée
+.pi/extensions/agents.ts           # si pi
+.opencode/plugins/agents.ts        # si opencode
 .github/hooks/agents.json          # si copilot
 .github/workflows/copilot-setup-steps.yml   # si copilot
 .github/workflows/no-agent-signature.yml
@@ -253,6 +261,6 @@ La vidéo complète va dans le README du modèle et sur la page bonus ; un extra
 
 ## À vérifier
 
-- tout ce qui concerne Cursor : sa documentation (`cursor.com/docs`, qui redirige vers `docs.grok.com`) reste inaccessible depuis le sandbox ;
+- la signature des commits et les permissions de Cursor ;
 - Gemini CLI et Codex, en dehors des emplacements de fichiers ;
 - les lignes `Co-authored-by` ajoutées par GitHub au commit de squash : la documentation n'en parle pas, seul un essai le dirait.
