@@ -29,7 +29,7 @@ cd worktree/github-templates
 pixi run -e lint pre-commit install
 ```
 
-Ce chapitre comporte deux pull requests : les templates d'abord, le readme ensuite. Créez le worktree `readme` de la même façon une fois la première fusionnée.
+Ce chapitre comporte deux pull requests : les templates d'abord, le readme ensuite. Le worktree du readme se crée une fois la première fusionnée : les commandes sont données dans la section [Le readme](#le-readme).
 :::
 
 Pourquoi les templates d'abord ? GitHub ne lit les templates que sur la branche principale. Une pull request qui ajoute un template de pull request ne l'utilise donc pas elle-même ; la suivante, celle du readme, vous permettra de le voir à l'œuvre.
@@ -114,7 +114,18 @@ Ouvrez la pull request, puis fusionnez-la. Testez ensuite les formulaires : cliq
 
 ## Le readme
 
-Créez le worktree `readme` et réécrivez le fichier `readme.md`. Il doit répondre, sans faire défiler longtemps, à trois questions : qu'est-ce que c'est, comment l'installer, comment s'en servir. La documentation se charge du reste.
+La pull request des templates doit être fusionnée. Depuis la racine de votre dépôt, supprimez son worktree, mettez `main` à jour et créez celui du readme
+
+```bash
+git worktree remove worktree/github-templates
+git branch -D github-templates
+git pull
+git worktree add -b readme worktree/readme
+cd worktree/readme
+pixi run -e lint pre-commit install
+```
+
+Réécrivez le fichier `readme.md`. Il doit répondre, sans faire défiler longtemps, à trois questions : qu'est-ce que c'est, comment l'installer, comment s'en servir. La documentation se charge du reste.
 
 Nous vous proposons ce plan
 
