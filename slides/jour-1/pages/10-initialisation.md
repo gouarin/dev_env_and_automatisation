@@ -4,10 +4,10 @@ layout: section
 
 # Initialisation
 
-1h20 · cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/initialisation">mise en place</a>
+Cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/initialisation">mise en place</a>
 
 <!--
-12h10, puis reprise à 14h00.
+12h10–12h30, déjeuner, puis 14h00–15h00 : 1h20 au total.
 -->
 
 ---
@@ -21,20 +21,12 @@ layout: figure
 -->
 
 ---
-layout: two-cols
----
 
 ## Le support : splinart-cpp
-
-::left::
 
 - Un programme de generative art en C++, sous licence BSD.
 - Le code est fourni dans `include` et `src`, avec des exemples et des tests googletest.
 - Il utilise xtensor, OpenCV et CLI11. CMake, Ninja et le compilateur servent à le construire.
-
-::right::
-
-![Un cercle généré par splinart-cpp](/splinart.png){.dv-splinart}
 
 <!--
 Le C++ n'est pas le sujet. Les participants ne l'écrivent pas ; ils corrigeront seulement quelques défauts relevés par cppcheck et clang-tidy.

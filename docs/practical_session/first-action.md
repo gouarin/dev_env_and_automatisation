@@ -76,9 +76,23 @@ Tout a l'air de fonctionner sous Linux, mais en est-il de même sur les autres O
 
 Pour cela, nous allons utiliser la notion de matrice dans GitHub Actions qui permet de lancer l'ensemble des étapes pour différentes configurations.
 
-Prenons l'exemple suivant
+Prenons l'exemple suivant, en C++ comme notre projet ou en Python
 
-```yaml
+::: code-group
+```yaml [C++]
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        build-type:
+          - Debug
+          - Release
+    steps:
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.build-type }}
+```
+```yaml [Python]
 jobs:
   python_tests:
     runs-on: ${{ matrix.os }}
@@ -95,22 +109,89 @@ jobs:
         with:
           python-version: ${{ matrix.py-version }}
 ```
+:::
 
 La matrice est décrite dans la partie `strategy` grâce au mot clé `matrix`. Les travaux qui seront exécutés sont les suivants
 
-- `{os: ubuntu-latest, py-version: 3.10}`
-- `{os: macos-latest, py-version: 3.10}`
-- `{os: ubuntu-latest, py-version: 3.11}`
-- `{os: macos-latest, py-version: 3.11}`
-- `{os: ubuntu-latest, py-version: 3.12}`
-- `{os: macos-latest, py-version: 3.12}`
-
-::: info Python 3.10
-Il est nécessaire de mettre 3.10 entre guillemets, car sinon l'intégration continue enlève le 0 et cherche la version Python 3.1.
+::: code-group
+```text [C++]
+{os: ubuntu-latest, build-type: Debug}
+{os: macos-latest, build-type: Debug}
+{os: ubuntu-latest, build-type: Release}
+{os: macos-latest, build-type: Release}
+```
+```text [Python]
+{os: ubuntu-latest, py-version: 3.10}
+{os: macos-latest, py-version: 3.10}
+{os: ubuntu-latest, py-version: 3.11}
+{os: macos-latest, py-version: 3.11}
+{os: ubuntu-latest, py-version: 3.12}
+{os: macos-latest, py-version: 3.12}
+```
 :::
 
-Pour accéder aux éléments de la matrice, il suffit de faire `matrix.nom`. Vous pouvez définir la liste entre `[]` comme pour l'entrée `os` ou sous forme de tirets comme pour `py-version`.
+::: info Python 3.10
+Dans l'exemple Python, il est nécessaire de mettre 3.10 entre guillemets, car sinon l'intégration continue enlève le 0 et cherche la version Python 3.1.
+:::
+
+Pour accéder aux éléments de la matrice, il suffit de faire `matrix.nom`. Vous pouvez définir la liste entre `[]` comme pour l'entrée `os` ou sous forme de tirets comme pour `build-type` ou `py-version`.
 
 Modifiez votre workflow pour que celui-ci soit également testé sur macOS (`macos-latest`) et Windows (`windows-latest`). Les noms possibles pour `runs-on` sont listés dans [GitHub-hosted runners](https://docs.github.com/actions/reference/runners/github-hosted-runners).
+
+## Plusieurs compilateurs
+
+Le paquet `cxx-compiler` de conda-forge choisit le compilateur habituel de chaque OS : GCC sous Linux, Clang sous macOS et Visual Studio sous Windows. Votre matrice teste donc déjà trois compilateurs, mais chacun sur un seul OS. Un défaut propre à un compilateur, comme un en-tête oublié que GCC inclut tout seul ou une extension que Clang refuse, peut passer inaperçu.
+
+Ajoutez un travail qui compile et teste le projet avec Clang sous Linux. Il vous faut
+
+- un nouvel environnement pixi, par exemple `test-clang`, qui contient les features `test` et `clang` ;
+- dans la feature `clang`, le paquet `clangxx`, et la variable `CXX` qui demande à CMake d'utiliser `clang++` (voir la section `activation.env` de la [documentation de pixi](https://pixi.sh/latest/reference/pixi_manifest/#the-activation-table)) ;
+- dans la matrice, un nom d'environnement à transmettre à l'action d'installation de pixi et à `pixi run -e`.
+
+Ce travail n'a de sens que sous Linux : plutôt que de multiplier tous les OS par tous les environnements, le mot clé `include` de la matrice ajoute une combinaison précise (voir [Expanding or adding matrix configurations](https://docs.github.com/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations#expanding-or-adding-matrix-configurations)).
+
+Pour vérifier que CMake prend le bon compilateur, cherchez la ligne `The CXX compiler identification is` dans le journal de l'étape de test.
+
+::: details Solution
+Dans `pixi.toml`
+
+```toml
+[feature.clang.dependencies]
+clangxx = "*"
+
+[feature.clang.activation.env]
+CXX = "clang++"
+
+[environments]
+default = { solve-group = "default" }
+test = { features = ["test"], solve-group = "default" }
+test-clang = { features = ["test", "clang"] }
+```
+
+N'oubliez pas de lancer `pixi lock` et de commiter le `pixi.lock` mis à jour. Dans `ci.yml`
+
+```yaml
+jobs:
+  tests:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        environment: [test]
+        include:
+          - os: ubuntu-latest
+            environment: test-clang
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.84.1
+          environments: ${{ matrix.environment }}
+          cache: true
+
+      - run: pixi run -e ${{ matrix.environment }} test
+```
+:::
 
 Une fois que tout fonctionne, vous pouvez faire un `Squash and merge`.

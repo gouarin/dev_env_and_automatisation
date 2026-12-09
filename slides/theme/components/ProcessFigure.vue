@@ -2,10 +2,15 @@
 // The life of an open source project, from one developer's idea to outside
 // contributors. Each group belongs to a step (0 to 9, see plan.md):
 // - `step`: last step shown (the others keep their place, invisible);
-// - `focus`: step(s) set in the accent colour, the others are dimmed.
+// - `focus`: step(s) set in the accent colour, the others are dimmed. A local
+//   tool of step 2 can be focused alone by its name: 'format', 'lint',
+//   'tests' or 'doc'.
 import { computed } from 'vue'
 
-const props = withDefaults(defineProps<{ step?: number, focus?: number | number[] }>(), { step: 9 })
+type Tool = 'format' | 'lint' | 'tests' | 'doc'
+type Focus = number | Tool
+
+const props = withDefaults(defineProps<{ step?: number, focus?: Focus | Focus[] }>(), { step: 9 })
 
 const focused = computed(() => props.focus === undefined ? [] : [props.focus].flat())
 
@@ -13,6 +18,13 @@ function state(n: number) {
   if (n > props.step) return 'is-hidden'
   if (focused.value.length === 0) return ''
   return focused.value.includes(n) ? 'is-focus' : 'is-dim'
+}
+
+// A local tool follows step 2, unless the focus names it.
+function toolState(tool: Tool) {
+  const base = state(2)
+  if (base === 'is-hidden') return base
+  return focused.value.includes(tool) ? 'is-focus' : base
 }
 </script>
 
@@ -41,12 +53,10 @@ function state(n: number) {
     </g>
 
     <!-- 2 · local tools -->
-    <g :class="state(2)">
-      <rect x="138" y="144" width="142" height="48" rx="6" /><text x="209" y="174" text-anchor="middle">Formatage</text>
-      <rect x="292" y="144" width="142" height="48" rx="6" /><text x="363" y="174" text-anchor="middle">Analyse statique</text>
-      <rect x="138" y="204" width="142" height="48" rx="6" /><text x="209" y="234" text-anchor="middle">Tests</text>
-      <rect x="292" y="204" width="142" height="48" rx="6" /><text x="363" y="234" text-anchor="middle">Documentation</text>
-    </g>
+    <g :class="toolState('format')"><rect x="138" y="144" width="142" height="48" rx="6" /><text x="209" y="174" text-anchor="middle">Formatage</text></g>
+    <g :class="toolState('lint')"><rect x="292" y="144" width="142" height="48" rx="6" /><text x="363" y="174" text-anchor="middle">Analyse statique</text></g>
+    <g :class="toolState('tests')"><rect x="138" y="204" width="142" height="48" rx="6" /><text x="209" y="234" text-anchor="middle">Tests</text></g>
+    <g :class="toolState('doc')"><rect x="292" y="204" width="142" height="48" rx="6" /><text x="363" y="234" text-anchor="middle">Documentation</text></g>
 
     <!-- 3 · pre-commit applies them before each commit -->
     <g :class="state(3)">

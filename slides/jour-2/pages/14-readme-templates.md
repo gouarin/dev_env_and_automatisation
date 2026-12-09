@@ -4,9 +4,10 @@ layout: section
 
 # Bonus : readme et templates
 
-Sans créneau · cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/readme-templates">readme et templates GitHub</a>
+Cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/readme-templates">readme et templates GitHub</a>
 
 <!--
+Sans créneau.
 À présenter seulement si une partie du groupe a fini le packaging avant 17h05. Sinon, le mentionner à la conclusion.
 -->
 

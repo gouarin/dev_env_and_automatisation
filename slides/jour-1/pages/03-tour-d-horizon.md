@@ -7,7 +7,7 @@ layout: section
 Cinq rôles, dans l'ordre de la figure
 
 <!--
-10h55, 1h15. Trois approfondissements « si le temps le permet » sont à sacrifier en premier si les démos débordent.
+10h55–12h10, 1h15. Trois approfondissements « si le temps le permet » sont à sacrifier en premier si les démos débordent.
 -->
 
 ---
@@ -168,7 +168,7 @@ jobs:
 
 ## Ne pas réécrire ce qui existe
 
-- Le Marketplace contient des milliers d'actions : `actions/checkout` en est une.
+- Le [Marketplace](https://github.com/marketplace?type=actions) contient des milliers d'actions : `actions/checkout` en est une.
 - Lisez la documentation d'une action avant de l'utiliser : entrées, versions, permissions.
 - `act` lance un workflow en local : Linux dans Docker, macOS et Windows directement sur la machine.
 

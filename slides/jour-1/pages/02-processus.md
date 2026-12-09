@@ -7,7 +7,7 @@ layout: section
 Ce que la formation met en place, et pourquoi
 
 <!--
-10h15, 25 min. Raconter une histoire, pas une liste d'outils.
+10h15–10h40, 25 min, puis pause jusqu'à 10h55. Raconter une histoire, pas une liste d'outils.
 -->
 
 ---

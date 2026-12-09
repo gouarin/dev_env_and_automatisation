@@ -9,6 +9,10 @@ layout: default
 - `tests` dépend des deux vérifications rapides avec `needs`.
 - Si `pre-commit` ou `cppcheck` échoue, les tests ne démarrent pas.
 
+<!--
+9h40–10h10, 30 min, la fin du chapitre commencé hier.
+-->
+
 ---
 
 ## Reprendre là où vous en êtes

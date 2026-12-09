@@ -4,10 +4,11 @@ layout: section
 
 # Versions et release-please
 
-1h05 · cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/packaging">version et packaging</a>
+Cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/packaging">version et packaging</a>
 
 <!--
-14h40. Commencer par faire créer le compte anaconda.org : la validation par e-mail prend du temps.
+14h40–15h45, 1h05, dont 15 min d'introduction, puis pause jusqu'à 16h00.
+Commencer par faire créer le compte anaconda.org : la validation par e-mail prend du temps.
 -->
 
 ---

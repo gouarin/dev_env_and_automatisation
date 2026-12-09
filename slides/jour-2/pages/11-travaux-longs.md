@@ -4,9 +4,10 @@ layout: section
 
 # Travaux longs
 
-1h15 · cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/long-work">travaux longs</a>
+Cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/long-work">travaux longs</a>
 
 <!--
+11h55–12h30, déjeuner, puis 14h00–14h40 : 1h15 au total.
 Facultatif si le groupe a plus de 45 min de retard : présenter quand même cette introduction, puis passer aux versions.
 -->
 
@@ -14,10 +15,10 @@ Facultatif si le groupe a plus de 45 min de retard : présenter quand même cett
 layout: figure
 ---
 
-<ProcessFigure :step="5" :focus="5" />
+<ProcessFigure :step="5" :focus="['lint', 5]" />
 
 <!--
-Toujours l'intégration continue, mais côté vérifications de nuit.
+Toujours l'intégration continue, mais côté vérifications de nuit : clang-tidy est de l'analyse statique.
 -->
 
 ---

@@ -4,7 +4,11 @@ layout: section
 
 # Documentation
 
-1h30 · cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/documentation">documentation</a>
+Cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/documentation">documentation</a>
+
+<!--
+10h10–11h00, pause, puis 11h15–11h55 : 1h30 au total.
+-->
 
 ---
 layout: figure
@@ -53,7 +57,7 @@ L'exemple paths sert à expliquer, mais le doc.yml final de la correction ne fil
 - L'environnement `doc` n'a pas besoin du compilateur : `no-default-feature = true`.
 - Réglez `Settings > Pages > Source` sur GitHub Actions avant le premier déploiement.
 - Le déploiement demande des permissions et l'environnement `github-pages`.
-- Avec les règles par défaut, le premier `deploy` depuis la pull request échoue : c'est l'échec attendu avant d'ajouter la condition sur `main`.
+- `github-pages` n'accepte que `main` : `deploy` échoue depuis la pull request.
 
 <!--
 Permissions : contents: read, pages: write, id-token: write.

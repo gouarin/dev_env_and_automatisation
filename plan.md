@@ -213,9 +213,9 @@ Dans l'ordre retenu pour la figure et la future sidebar du site. Les trois appro
   - Le workflow ne se déclenche que sur une pull request : pousser la branche ne suffit pas, il faut ouvrir la pull request.
   - Le premier échec (`pixi: command not found`) est voulu : il faut chercher une action d'installation de pixi dans le Marketplace.
   - L'action choisie installe l'environnement depuis le `pixi.lock` : un `pixi.toml` modifié sans `pixi lock` fait échouer la CI.
-  - Dans une matrice, les versions numériques se mettent entre guillemets (`"3.10"` devient `3.1` sinon).
   - macOS et Windows sont plus lents à démarrer et à installer : activer le cache de l'action d'installation.
   - Fusionner avec `Squash and merge`, avec un titre de pull request conventionnel.
+- **Pour aller plus loin** : un travail de plus sous Linux avec Clang, via un environnement pixi `test-clang` et un `include` dans la matrice. Les trois OS testent déjà GCC, Clang et Visual Studio, mais chacun sur un seul système. La solution est dans le cours, pas dans `material`.
 - **Au-delà du C++** : le workflow ne contient que `pixi run test`. Pour un projet Python ou Rust, seule la tâche change ; la matrice, les déclencheurs et l'installation de pixi restent identiques.
 - **Notes formateur, ne pas projeter avant la recherche** : la correction utilise `actions/checkout`, `prefix-dev/setup-pixi` avec `cache: true`, puis `pixi run test`. Donner le nom de l'action uniquement pour débloquer.
 

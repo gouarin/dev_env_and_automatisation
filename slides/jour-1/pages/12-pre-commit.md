@@ -4,13 +4,18 @@ layout: section
 
 # pre-commit et cppcheck
 
-1h15 aujourd'hui, 30 min demain · cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/pre-commit">pre-commit, formatage et linter</a>
+Cours : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/pre-commit">pre-commit, formatage et linter</a>
+
+<!--
+16h15–17h30, 1h15 aujourd'hui, puis 30 min demain (9h40–10h10).
+17h25 : s'arrêter pour dire où reprendre demain.
+-->
 
 ---
 layout: figure
 ---
 
-<ProcessFigure :step="5" :focus="[2, 3, 5]" />
+<ProcessFigure :step="5" :focus="['format', 'lint', 3, 5]" />
 
 ---
 
