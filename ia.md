@@ -9,7 +9,7 @@ Il décide de quatre livrables :
 3. son application à `splinart-cpp` ;
 4. une page bonus du cours, avec ses diapositives et une vidéo de démonstration.
 
-Les points marqués **à vérifier** n'ont pas pu être confirmés dans la documentation officielle de l'outil concerné ; ils sont listés à la fin.
+Les points marqués **à vérifier** n'ont pas pu être confirmés dans la documentation officielle de l'outil concerné ; ils sont listés à la fin. Le reste a été vérifié dans la documentation de Claude Code, de GitHub et de Pi.
 
 ## L'idée : garanti ou consigne
 
@@ -42,7 +42,7 @@ La dernière colonne montre où un agent peut passer : tout ce qui ne vit que da
 
 ### `AGENTS.md`
 
-Un seul fichier d'instructions de projet, à la racine, lu nativement par Copilot, Cursor, Codex et, **à vérifier**, Pi. Claude Code ne le lit que s'il n'y a pas de `CLAUDE.md` ; on ajoute donc un `CLAUDE.md` d'une ligne qui l'importe :
+Un seul fichier d'instructions de projet, à la racine, lu nativement par Copilot, Codex, Pi et, **à vérifier**, Cursor. Claude Code ne le lit que s'il n'y a pas de `CLAUDE.md` ; on ajoute donc un `CLAUDE.md` d'une ligne qui l'importe, comme le recommande sa documentation :
 
 ```markdown
 @AGENTS.md
@@ -108,14 +108,16 @@ On passe à l'option 2 le jour où `AGENTS.md` devient trop long pour être lu e
 
 Tous les agents ont des hooks : avant un outil, après un outil, en fin de tour. Le code de sortie 2 bloque presque partout. Mais chacun a son fichier, ses noms d'événements et son JSON en entrée.
 
-La logique vit dans des tâches pixi ; un petit adaptateur par agent traduit l'entrée de l'agent en appel de tâche, et la sortie de la tâche en réponse de l'agent. Le modèle fournit les adaptateurs de Claude Code (`.claude/settings.json`) et de Copilot (`.github/hooks/*.json`, **à vérifier**).
+La logique vit dans des tâches pixi ; un petit adaptateur par agent traduit l'entrée de l'agent en appel de tâche, et la sortie de la tâche en réponse de l'agent. Le modèle fournit les adaptateurs de Claude Code (`.claude/settings.json`) et de l'agent cloud de Copilot (`.github/hooks/agents.json`, lu depuis la branche par défaut). Copilot CLI lit les deux fichiers ; avec les deux agents choisis, il fait donc chaque vérification deux fois. L'agent cloud a aussi besoin de `.github/workflows/copilot-setup-steps.yml` pour installer pixi dans son environnement.
+
+Toutes les entrées passent par une seule tâche, `pixi run hook <agent> <événement>`, qui lit le JSON de l'agent sur l'entrée standard.
 
 | Hook | Événement | Tâche | Effet |
 |---|---|---|---|
-| formater ce qui vient d'être modifié | après une modification de fichier | `hook-post-edit` | `pre-commit run --files <fichiers>`, erreurs renvoyées à l'agent |
-| refuser un commit ou un push sur `main`, et `--no-verify` | avant une commande shell | `hook-pre-bash` | bloque |
-| refuser une modification de `pixi.lock` ou d'un fichier de secrets | avant une modification de fichier | `hook-pre-edit` | bloque, en rappelant `pixi add` |
-| vérifier avant de rendre la main | fin de tour | `hook-stop` | `pre-commit run` sur les fichiers modifiés et tests rapides ; un échec relance l'agent |
+| formater ce qui vient d'être modifié | après une modification de fichier | `hook` | `pre-commit run --files <fichier>`, erreurs renvoyées à l'agent |
+| refuser un commit ou un push sur `main`, et `--no-verify` | avant une commande shell | `hook` | bloque |
+| refuser une modification de `pixi.lock` ou d'un fichier de secrets | avant une modification de fichier | `hook` | bloque, en rappelant `pixi add` |
+| vérifier avant de rendre la main | fin de tour | `hook` | `pre-commit run` sur les fichiers modifiés ; un échec relance l'agent, une seule fois. Les tests tournent dans `pr-finish`, pas à chaque tour |
 
 Le refus de `--no-verify` n'existe que dans l'agent : git ne peut pas empêcher qu'on saute ses propres hooks. C'est la CI qui rejoue pre-commit et la vérification de signature.
 
@@ -138,11 +140,11 @@ Ce sont eux qui portent la logique, appelés de la même façon par un humain, u
 | instructions du projet | `CLAUDE.md` qui importe `AGENTS.md` | `AGENTS.md` | `AGENTS.md` | `GEMINI.md`, ou `AGENTS.md` par réglage | `AGENTS.md` |
 | règles par chemin | `.claude/rules/` | `.github/instructions/` | `AGENTS.md` imbriqués | `GEMINI.md` imbriqués | `.cursor/rules/` |
 | skills | `.claude/skills/` | `.github/skills/`, `.claude/skills/`, `.agents/skills/` | `.agents/skills/` | `.gemini/skills/`, `.agents/skills/` | **à vérifier** |
-| hooks | `.claude/settings.json` | `.github/hooks/*.json` (agent cloud) | `.codex/hooks.json` | `.gemini/settings.json` | `.cursor/hooks.json` |
+| hooks | `.claude/settings.json` | `.github/hooks/*.json` (CLI et agent cloud) ; la CLI lit aussi `.claude/settings.json` | `.codex/hooks.json` | `.gemini/settings.json` | `.cursor/hooks.json` |
 | signature des commits | réglage `attribution` | toujours, agent cloud ; `includeCoAuthoredBy` pour la CLI | réglage côté serveur | **à vérifier** | réglage, sauf agents cloud (**à vérifier**) |
 | permissions | `permissions.allow`, `ask`, `deny` ; sandbox réseau | pare-feu de l'agent cloud | règles execpolicy | politiques TOML | **à vérifier** |
 
-Pi, l'agent de hands-on-harness, est à ajouter après vérification.
+Pi, l'agent de hands-on-harness, lit `AGENTS.md` (et `CLAUDE.md`) et les skills de `.agents/skills/` ; il ne lit pas `.claude/skills/`.
 
 ## Pas de signature d'agent dans l'historique
 
@@ -154,7 +156,7 @@ Trois niveaux :
 2. **Réglage de chaque agent**, quand il existe : il évite que l'agent écrive la ligne, au lieu de la refuser après coup.
 3. **CI** : un workflow vérifie les messages de **tous les commits de la PR** et sa **description**. Un échec oblige à réécrire avant la fusion.
 
-Le niveau 3 couvre les commits : le cours règle le message de squash sur « titre et description de la PR », mais d'après une pratique largement documentée, GitHub ajoute au commit de squash une ligne `Co-authored-by` pour chaque autre auteur des commits fusionnés (**à vérifier** : la documentation de GitHub décrit le message par défaut sans parler des co-auteurs). Bloquer en amont rend la question sans objet.
+Le niveau 3 couvre les commits : le cours règle le message de squash sur « titre et description de la PR », mais d'après une pratique largement documentée, GitHub ajoute au commit de squash une ligne `Co-authored-by` pour chaque autre auteur des commits fusionnés (**à vérifier** : la documentation de GitHub décrit le message par défaut sans parler des co-auteurs). L'agent cloud de Copilot est lui-même l'auteur de ses commits : la vérification en CI porte donc aussi sur l'auteur et le committer de chaque commit. Bloquer en amont rend la question sans objet.
 
 Le hook demande `default_install_hook_types: [pre-commit, commit-msg]` dans `.pre-commit-config.yaml`, sinon `pre-commit install` n'installe pas le hook `commit-msg`.
 
@@ -191,12 +193,13 @@ CLAUDE.md                          # si claude
 .agents/skills/{start-work,finish-work,release,triage-issue}/SKILL.md
 .claude/skills -> ../.agents/skills   # si claude
 .claude/settings.json              # si claude : hooks, attribution désactivée
-.github/hooks/framework.json       # si copilot
+.github/hooks/agents.json          # si copilot
+.github/workflows/copilot-setup-steps.yml   # si copilot
 .github/workflows/no-agent-signature.yml
 tools/agents/                      # scripts des tâches pixi et adaptateurs
 ```
 
-Le README du modèle donne les deux extraits à coller : le hook `commit-msg` dans `.pre-commit-config.yaml`, et les tâches `doctor`, `check`, `pr-start`, `pr-finish`, `release-check`, `hook-*` dans `pixi.toml`.
+Le README du modèle donne les deux extraits à coller : le hook `commit-msg` dans `.pre-commit-config.yaml`, et les tâches `doctor`, `check`, `pr-start`, `pr-finish`, `release-check`, `hook` dans `pixi.toml`.
 
 ### CI du modèle
 
@@ -209,7 +212,7 @@ Une PR sur `splinart-cpp` : `copier copy`, les deux extraits collés, `pixi run 
 ## Sécurité
 
 - **Permissions** : l'agent n'a pas besoin des droits d'écriture sur `main`, ni des secrets du dépôt. Réglages d'agent (liste d'outils et de domaines autorisés) et jeton à portée minimale.
-- **Secrets** : jamais dans le dépôt ni dans le contexte de l'agent ; `hook-pre-edit` refuse les fichiers de secrets, la CI garde ses secrets dans les réglages de GitHub.
+- **Secrets** : jamais dans le dépôt ni dans le contexte de l'agent ; le hook d'édition refuse les fichiers de secrets, la CI garde ses secrets dans les réglages de GitHub.
 - **Injection de consignes** : le texte d'une issue, d'une PR, d'un commentaire ou d'un fichier téléchargé est une donnée. Un formulaire d'issue structure ce texte mais ne le rend pas sûr. `AGENTS.md` et `triage-issue` le rappellent ; un workflow qui lance un agent sur une issue n'a que des droits en lecture.
 - **Revue humaine** : la protection de branche exige une revue avant la fusion ; un agent ne relit pas seul le travail d'un agent.
 - **Sandbox** : un agent qui exécute des commandes tourne dans un conteneur, avec un réseau filtré.
@@ -250,11 +253,6 @@ La vidéo complète va dans le README du modèle et sur la page bonus ; un extra
 
 ## À vérifier
 
-La documentation de Claude Code, de Cursor et de GitHub n'était pas accessible depuis le sandbox de rédaction ; les points suivants viennent de sources secondaires (changelogs, code source, dépôts de documentation) :
-
-- l'import `@AGENTS.md` dans `CLAUDE.md` ;
-- le réglage `attribution` de Claude Code et ses sous-clés ;
-- la liste exacte des événements de hooks de Claude Code et le format de `.github/hooks/*.json` de Copilot ;
-- les règles et les skills de Cursor, et la signature de ses agents cloud ;
-- le support d'`AGENTS.md` et des skills par Pi ;
-- les lignes `Co-authored-by` ajoutées par GitHub au commit de squash.
+- tout ce qui concerne Cursor : sa documentation (`cursor.com/docs`, qui redirige vers `docs.grok.com`) reste inaccessible depuis le sandbox ;
+- Gemini CLI et Codex, en dehors des emplacements de fichiers ;
+- les lignes `Co-authored-by` ajoutées par GitHub au commit de squash : la documentation n'en parle pas, seul un essai le dirait.
