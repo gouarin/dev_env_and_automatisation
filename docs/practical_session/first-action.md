@@ -93,8 +93,8 @@ La matrice est décrite dans la partie `strategy` grâce au mot clé `matrix`. L
 - {os: macos-latest, py-version: 3.10}
 - {os: ubuntu-latest, py-version: 3.11}
 - {os: macos-latest, py-version: 3.11}
-- {os: ubuntu-latest, py-version: 3.12}
-- {os: macos-latest, py-version: 3.12}
+- `{os: ubuntu-latest, py-version: 3.12}`
+- `{os: macos-latest, py-version: 3.12}`
 
 ::: info Python 3.10
 Il est nécessaire de mettre 3.10 entre guillemets, car sinon l'intégration continue enlève le 0 et cherche la version Python 3.1.
