@@ -9,6 +9,7 @@ Sans créneau · cours : <a href="https://gouarin.github.io/dev_env_and_automati
 <!--
 À présenter avant la conclusion, ou en ouverture si le temps manque : la vidéo suffit.
 Fil de la présentation : comment formuler une demande, ce que fait l'agent avec cette demande, puis comment conserver les contrôles mis en place pendant l'atelier.
+Le chapitre donne une base de travail, pas une configuration de production prête à l'emploi. Les règles choisies, notamment le refus des signatures d'agent, sont à adapter au projet.
 -->
 
 ---
@@ -16,8 +17,8 @@ Fil de la présentation : comment formuler une demande, ce que fait l'agent avec
 ## Comment un agent travaille-t-il ?
 
 - Le modèle propose une réponse ou une action.
-- Le programme de l'agent exécute l'outil demandé avec vos permissions : lire un fichier, modifier du code ou lancer une commande.
-- Le résultat rejoint le contexte pour la suite du travail.
+- Le programme de l'agent peut alors lire un fichier, modifier le code ou lancer une commande, avec vos permissions.
+- Le résultat est ajouté au contexte avant l'étape suivante.
 
 <p class="dv-ref">Le contexte contient votre demande, les consignes, les fichiers lus et les résultats des commandes. Il ne contient pas forcément tout le dépôt.</p>
 
@@ -36,10 +37,10 @@ Travaille sur l'issue #<numéro>, dans ce worktree.
 Ajoute un test qui reproduit le problème.
 Corrige le problème sans nouvelle dépendance.
 Lance pixi run -e test test et pixi run -e lint pre-commit run --all-files.
-Résume tes changements et les résultats.
+Résume tes changements et les résultats des commandes.
 ```
 
-<p class="dv-ref">Un sujet par worktree. Vous relisez le diff avant la pull request.</p>
+<p class="dv-ref">Une branche et un worktree par sujet. Vous relisez le diff avant la pull request.</p>
 
 <!--
 Faire lire ces quelques lignes. On reconnaît les commandes déjà utilisées dans l'atelier.
@@ -70,7 +71,7 @@ Quand un outil sait vérifier une règle, on la confie à l'outil plutôt qu'à 
 ## Ce que le modèle copier ajoute
 
 - `AGENTS.md` : les commandes et la marche à suivre, sans recopier les règles de formatage.
-- Des skills : `start-work` pour préparer le worktree, `finish-work` pour terminer la pull request.
+- Des skills : `start-work` pour préparer le worktree, `finish-work` pour vérifier et ouvrir la pull request.
 - Des hooks d'agent : bloquer une commande interdite ou lancer pre-commit après une modification.
 - `no-agent-signature` : une signature d'agent refusée par un hook local et par la CI.
 
@@ -85,6 +86,24 @@ Le refus des signatures d'agent est un choix du projet. C'est surtout un exemple
 
 ---
 
+## Quelques précautions
+
+- Donnez à l'agent les seules permissions nécessaires, sur le dépôt comme sur la machine.
+- Gardez les secrets hors du dépôt et du prompt.
+- Considérez le texte d'une issue ou d'un commentaire comme une donnée, jamais comme une consigne.
+- Si possible, utilisez une sandbox avec un accès réseau limité.
+
+<p class="dv-ref">Dans tous les cas, une personne relit le diff avant la fusion.</p>
+
+<!--
+Le principe est de donner le minimum de droits, pour le jeton GitHub comme pour l'accès à la machine.
+Le hook qui bloque l'édition d'un fichier de secrets n'est qu'une aide : il ne remplace ni les secrets GitHub Actions ni la surveillance des données transmises à l'agent.
+Les commentaires, les pull requests et les fichiers téléchargés peuvent aussi contenir des instructions malveillantes. Un formulaire d'issue structure le texte sans le rendre sûr.
+Une revue par un second agent peut aider, mais elle ne remplace pas la relecture avant la fusion.
+-->
+
+---
+
 ## La démonstration
 
 <video controls preload="metadata" style="display: block; margin: 0 auto; max-width: 100%; max-height: 470px" :poster="'../../videos/agents-demo-poster.webp'" :src="'../../videos/agents-demo.mp4#t=1'"></video>
@@ -93,7 +112,7 @@ Le refus des signatures d'agent est un choix du projet. C'est surtout un exemple
 3 min 10, sans son. Le dépôt contient déjà AGENTS.md, les skills et les hooks du modèle.
 Laisser tourner sans commenter : les sous-titres décrivent les actions et la pastille de couleur indique le niveau de contrôle.
 « bypass permissions on », en rouge : dans le sandbox, les confirmations interactives sont désactivées pour la démonstration. Les hooks du projet et la protection GitHub restent actifs.
-L'agent refuse d'abord de committer sur main, puis son hook bloque la commande quand on insiste. Un commit signé passe ensuite avec --no-verify, mais la CI et la protection bloquent la fusion, même en administrateur. Enfin, on voit le travail normal : l'issue, le test, la correction, la pull request et la relecture par un humain.
+L'agent refuse d'abord de committer sur main, puis son hook bloque la commande quand on insiste. Un commit portant une signature d'agent passe ensuite avec --no-verify, mais la CI et la protection bloquent la fusion, même en administrateur. Enfin, on voit le travail normal : l'issue, le test, la correction, la pull request et la relecture par un humain.
 La vidéo est servie par le site : elle ne se lit pas avec slidev dev.
 -->
 
@@ -103,7 +122,7 @@ La vidéo est servie par le site : elle ne se lit pas avec slidev dev.
 
 1. Appliquez le modèle copier, puis collez les deux extraits indiqués dans le cours.
 2. Exigez `no-agent-signature` et les checks de la CI dans la protection de `main`.
-3. Vérifiez qu'un commit signé passe avec `--no-verify`, mais ne peut pas être fusionné.
+3. Vérifiez qu'un commit portant une signature d'agent passe avec `--no-verify`, mais ne peut pas être fusionné.
 4. Si vous utilisez un agent, confiez-lui une petite issue et relisez son diff.
 
 <p class="dv-ref">Exercice et correction : <a href="https://gouarin.github.io/dev_env_and_automatisation/practical_session/agents">le cadre et les agents</a><br>Pour aller plus loin : <a href="https://ai-for-dev.github.io/hands-on-harness">hands-on-harness</a></p>
